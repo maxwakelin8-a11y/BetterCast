@@ -57,7 +57,7 @@ and [VS Code’s Testing view](development.md#tests-in-the-editor) can run a sin
 The Test action runs the host in English so assertions on localized text use the same language
 on every Mac. The Run action uses the system language.
 
-In Xcode, `Tinycast Dev.app` hosts `TinycastTests`. The SwiftPM runner used by VS Code loads the
+In Xcode, `BetterCast Dev.app` hosts `TinycastTests`. The SwiftPM runner used by VS Code loads the
 same tests without launching the app. Both use `@testable import Tinycast`. Use `Bundle.tinycast`
 for app resources and `Fixture.url` for files in the test bundle.
 The hosted test target includes the clipboard extractor and the dictation tensor, tokenizer and mel
@@ -98,7 +98,7 @@ xcodebuild test -project Tinycast.xcodeproj -scheme TinycastEndToEnd -destinatio
 ```
 
 The `EndToEnd` configuration builds the same app target with Debug behavior, a dedicated
-`com.abueammar.tinycast.dev.e2e` identifier, and no iCloud entitlement. Swift Testing drives
+`com.maxwakelin.bettercast.dev.e2e` identifier, and no iCloud entitlement. Swift Testing drives
 the app through XCUIAutomation. Each case gets a temporary home with a fresh exchange rate
 cache. Relaunches within a case reuse that home. The runner terminates the test app and restores
 the previous app after each case.
@@ -115,7 +115,7 @@ and snippets.
   testing that it survives `relaunch()`.
 - The Settings tests check the child process lifetime and change Emoji through the temporary
   home's `settings.json`. Verify the controls inside the Settings window in the manual sweep.
-- Quicklinks and outside links use `tinycast-dev-e2e://`. The custom command prints its arguments
+- Quicklinks and outside links use `bettercast-dev-e2e://`. The custom command prints its arguments
   and appends them to a file in the temporary home. The extension argument test uses a manifest
   alone. The [packed Hello test](#packed-hello-extension) drives a running extension.
 - Snippets expand into a test note. The emoji test checks the selected tone without pasting.
@@ -123,7 +123,7 @@ and snippets.
 - Tab opens Quick AI with an empty query. A second Tab carries the unsent draft back to search
   with Clipboard disabled. Define Word uses the Mac’s enabled dictionaries.
 
-Command-Escape needs Accessibility access for **Tinycast Dev E2E**. On a Mac already set up
+Command-Escape needs Accessibility access for **BetterCast Dev E2E**. On a Mac already set up
 for that check, prefix the Xcode command with `TEST_RUNNER_TINYCAST_TEST_COMMAND_ESCAPE=1`
 or the SwiftPM command with `TINYCAST_TEST_COMMAND_ESCAPE=1` and select the command-Escape test.
 Keep the [physical keyboard check](#manual-regression-sweep) for the system-reserved chord.
@@ -236,7 +236,7 @@ with the reason in the message.
 
 ### Isolation
 
-Under the default Xcode scheme, `Bundle.main` in `TinycastTests` is `Tinycast Dev.app`, with access to the dev channel's
+Under the default Xcode scheme, `Bundle.main` in `TinycastTests` is `BetterCast Dev.app`, with access to the dev channel's
 real state. Under SwiftPM the runner supplies `Bundle.main`. Both have access to your login session.
 Keep test state separate from the apps you use.
 
@@ -528,7 +528,7 @@ so any of them can be taken from `main` whenever a change makes it worth knowing
 Run the core sweep for any change that touches the palette. Run the scoped section for each
 feature you touched. Budget about five minutes plus three per section.
 
-Run against the **Debug channel** (`Tinycast Dev.app`, `com.abueammar.tinycast.dev`). It has its own
+Run against the **Debug channel** (`BetterCast Dev.app`, `com.maxwakelin.bettercast.dev`). It has its own
 prefs, caches, TCC grants and login item, so this cannot disturb an installed copy.
 
 ### Core
@@ -724,7 +724,7 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   input-source switching on, a short press switches sources only while Caps Lock is off
 - Right Command as Hyper with Left Command held keeps the chord; Left Shift as Hyper with Include
   Shift off sends ⌃⌥⇧⌘K when Right Shift is held with K
-- Run Tinycast Dev next to Tinycast: the second reads Blocked and names the first; quitting the
+- Run BetterCast Dev next to BetterCast: the second reads Blocked and names the first; quitting the
   first hands the Hyper Key over without a relaunch
 - Revoke Accessibility while Hyper is live: the key goes back to normal. Grant it again: Hyper
   returns within a couple of seconds without a relaunch
@@ -1103,11 +1103,11 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
 
 ### Deeplinks
 
-Debug answers `tinycast-dev://`; use that scheme for every link below.
+Debug answers `bettercast-dev://`; use that scheme for every link below.
 
 - ⇧⌘C on a command, window command, system action and quicklink row says Deeplink copied; ⌘K lists
   Copy Deeplink there, and not on an application or a System Settings pane. A row's link starts
-  `tinycast-dev://`
+  `bettercast-dev://`
 - Type into a quicklink's and a custom command's argument fields, then ⇧⌘C: the link carries the
   values, and opening it fills the same fields
 - Copy an extension command link with text, a choice and a secure field filled. Open it in a
@@ -1155,7 +1155,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
   window to 800 pt by 60%; `"width":"0"` reports the link
 - `?arguments=nope` on any link: a HUD says it can't open it, and nothing runs
 - `settings/permissions` opens Settings on Permissions; `settings/nope` shows the HUD
-- A quicklink whose link is `tinycast-dev://window-command/left-half` moves the window without
+- A quicklink whose link is `bettercast-dev://window-command/left-half` moves the window without
   asking. One whose link is another quicklink's says it can't, and nothing loops
 
 ### Settings and backup
@@ -1167,10 +1167,10 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - Settings → About shows the update row: "Last checked" with a relative time after a check, "Checking
   for updates…" while Check Now runs, and the local-build line in a Dev build
 - Every pane renders and the sidebar switches without flicker
-- Activity Monitor shows a Tinycast Dev (Settings) row while Settings is open, and it is gone a moment
+- Activity Monitor shows a BetterCast Dev (Settings) row while Settings is open, and it is gone a moment
   after the window closes; the main app's own footprint stays flat after visiting every pane
 - Settings comes to the front from the menu bar, ⌘, in the palette, the launcher's Settings command,
-  About, `tinycast-dev://settings/<pane>` sent from another app, and the Dock icon's reopen
+  About, `bettercast-dev://settings/<pane>` sent from another app, and the Dock icon's reopen
 - ⌘Q in Settings closes only Settings; quitting or killing the main app closes Settings too
 - Close Settings and immediately open it on another pane. The new process lands on the requested
   pane. Repeat after saving a shortcut and verify the shortcut is still bound.
@@ -1197,7 +1197,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - Untick a category on **import** and confirm it did not arrive, while the ticked ones did
 - An image clip round-trips and still renders; the archive can then be deleted without breaking it
 - A file whose `manifest.json` `format` was hand-edited is refused **with a message naming it**
-- Cancelling the save panel leaves nothing in `~/Library/Caches/com.abueammar.tinycast.dev/backup-staging/`
+- Cancelling the save panel leaves nothing in `~/Library/Caches/com.maxwakelin.bettercast.dev/backup-staging/`
 - **`snippetsEnabled` is not in the exported file**, and importing does not enable snippets
 - Nothing in the extracted tree names a Keychain item or an AI conversation
 - Export only Quicklinks: the file holds `quicklinks.json` with their shortcuts, and importing it
@@ -1254,11 +1254,11 @@ The realistic storage failure is a store that crashes on an absent file rather t
 Wipe the Dev channel and check that path directly:
 
 ```sh
-rm -rf ~/Library/Caches/com.abueammar.tinycast.dev
-rm -rf "$HOME/Library/Application Support/com.abueammar.tinycast.dev"
-rm -rf ~/.config/tinycast-dev
-defaults delete com.abueammar.tinycast.dev 2>/dev/null || true
-tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
+rm -rf ~/Library/Caches/com.maxwakelin.bettercast.dev
+rm -rf "$HOME/Library/Application Support/com.maxwakelin.bettercast.dev"
+rm -rf ~/.config/bettercast-dev
+defaults delete com.maxwakelin.bettercast.dev 2>/dev/null || true
+tccutil reset Accessibility com.maxwakelin.bettercast.dev 2>/dev/null || true
 ```
 
 - Launches with every store directory absent: no crash, no hang; onboarding runs
@@ -1307,5 +1307,5 @@ tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
 - **Every setting shows its intended default.** Walk the panes: this is what catches a broken
   absence-versus-`false` read
 - Quit and relaunch: everything created above persisted
-- Nothing was written outside `com.abueammar.tinycast.dev/`. Channel isolation is not negotiable: a
+- Nothing was written outside `com.maxwakelin.bettercast.dev/`. Channel isolation is not negotiable: a
   Dev build writing into the stable app's directory is a defect even though the data is disposable

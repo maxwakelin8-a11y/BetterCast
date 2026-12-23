@@ -15,7 +15,7 @@ enum UninstallScanner {
         var errorDescription: String? {
             switch self {
             case .refused:
-                return String(localized: "Tinycast can’t uninstall this app.")
+                return String(localized: "BetterCast can’t uninstall this app.")
             }
         }
     }

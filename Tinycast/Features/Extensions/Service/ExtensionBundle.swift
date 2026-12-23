@@ -54,7 +54,7 @@ struct ExtensionBundle: Sendable, Equatable {
     #endif
 
     private static let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "Extensions")
+        subsystem: Bundle.main.bundleIdentifier ?? "com.maxwakelin.bettercast", category: "Extensions")
 
     static func load(at location: URL, origin: Origin) throws -> ExtensionBundle {
         let url = location.resolvingSymlinksInPath()

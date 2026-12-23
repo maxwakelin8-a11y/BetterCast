@@ -278,7 +278,7 @@ final class ExtensionManager {
         let name = bundle.manifest.name
         let message =
             switch error as? LaunchFailure {
-            case .needsNewerTinycast: String(localized: "\(name) needs a newer version of Tinycast.")
+            case .needsNewerTinycast: String(localized: "\(name) needs a newer version of BetterCast.")
             case .invalidSignature: String(localized: "\(name) can't run because its signature isn't valid.")
             case nil: String(localized: "\(name) couldn't start.")
             }

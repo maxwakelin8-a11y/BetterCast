@@ -218,7 +218,7 @@ struct BackupSettingsView: View {
 
     private var backupFileSubtitle: String {
         guard let name = backupFile?.lastPathComponent else {
-            return String(localized: "A .tinycast file exported from Tinycast.")
+            return String(localized: "A .tinycast file exported from BetterCast.")
         }
         if preparingBackup != nil { return name }
         return preview == nil ? String(localized: "\(name) — couldn't be read") : name
@@ -233,7 +233,7 @@ struct BackupSettingsView: View {
 
     private func runExport() {
         guard !exporting,
-            let destination = BackupActions.chooseSaveLocation(named: "Tinycast", type: .tinycastBackup)
+            let destination = BackupActions.chooseSaveLocation(named: "BetterCast", type: .tinycastBackup)
         else { return }
         exporting = true
         exportStatus = nil

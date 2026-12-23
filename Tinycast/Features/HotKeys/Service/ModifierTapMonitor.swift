@@ -326,7 +326,7 @@ final class ModifierTapMonitor: HealthCheckable {
                 mask, modifierTapEventTapCallback, Unmanaged.passUnretained(self).toOpaque())
         else {
             if !loggedTapFailure {
-                NSLog("Tinycast: Failed to create modifier event tap")
+                NSLog("BetterCast: Failed to create modifier event tap")
                 loggedTapFailure = true
             }
             needsAccessibility = true

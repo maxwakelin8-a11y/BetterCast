@@ -17,7 +17,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
-               BuildableName = "Tinycast.app"
+               BuildableName = "BetterCast.app"
                BlueprintName = "Tinycast"
                ReferencedContainer = "container:Tinycast.xcodeproj">
             </BuildableReference>
@@ -35,7 +35,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
-            BuildableName = "Tinycast.app"
+            BuildableName = "BetterCast.app"
             BlueprintName = "Tinycast"
             ReferencedContainer = "container:Tinycast.xcodeproj">
          </BuildableReference>
@@ -93,7 +93,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
-            BuildableName = "Tinycast.app"
+            BuildableName = "BetterCast.app"
             BlueprintName = "Tinycast"
             ReferencedContainer = "container:Tinycast.xcodeproj">
          </BuildableReference>
@@ -110,7 +110,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
-            BuildableName = "Tinycast.app"
+            BuildableName = "BetterCast.app"
             BlueprintName = "Tinycast"
             ReferencedContainer = "container:Tinycast.xcodeproj">
          </BuildableReference>

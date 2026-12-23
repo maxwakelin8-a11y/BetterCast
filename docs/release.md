@@ -3,14 +3,17 @@
 How a build reaches a user. The local development loop is in [development.md](development.md);
 the signing identity itself is in [signing.md](signing.md).
 
+**BetterCast has published nothing yet.** The workflow, Developer ID, notary secrets, CloudKit
+containers and Homebrew casks below are Tinycast's. BetterCast needs its own before a release.
+
 ## Packaging a DMG locally
 
 ```sh
-./Scripts/build-dmg.sh            # -> build/Tinycast-<version>.dmg (version from the app bundle)
-./Scripts/build-dmg.sh 0.5.7      # -> build/Tinycast-0.5.7.dmg
+./Scripts/build-dmg.sh            # -> build/BetterCast-<version>.dmg (version from the app bundle)
+./Scripts/build-dmg.sh 0.5.7      # -> build/BetterCast-0.5.7.dmg
 ```
 
-It builds a Release `Tinycast.app` signed with `Tinycast Self-Signed` and packs it with
+It builds a Release `BetterCast.app` signed with `Tinycast Self-Signed` and packs it with
 `Scripts/make-dmg.sh`, which CI uses too. Official per-channel releases are built by CI, below.
 
 The DMG opens as a styled install window: the Applications folder on the left, the app on the right
@@ -30,13 +33,13 @@ opens without a Gatekeeper warning. Local builds, `build-dmg.sh` included, keep 
 ## How the in-app updater consumes a release
 
 Both channels publish three assets from one Apple silicon build. People and Homebrew install
-`Tinycast-<version>.dmg`. The updater downloads `Tinycast-<version>.zip` and checks its signature
-in `Tinycast-<version>.zip.sig`. The workflow uses `ditto -c -k --keepParent --sequesterRsrc` to
+`BetterCast-<version>.dmg`. The updater downloads `BetterCast-<version>.zip` and checks its signature
+in `BetterCast-<version>.zip.sig`. The workflow uses `ditto -c -k --keepParent --sequesterRsrc` to
 preserve the app’s code signature.
 
 The updater checks three things before offering a release.
 
-- **The zip name matches the version.** For example, `v0.3.0-beta.2` needs `Tinycast-0.3.0-beta.2.zip`.
+- **The zip name matches the version.** For example, `v0.3.0-beta.2` needs `BetterCast-0.3.0-beta.2.zip`.
 - **The tag parses as `vMAJOR.MINOR.PATCH` or `vMAJOR.MINOR.PATCH-beta.N`,** and agrees with the
   `prerelease` flag. A tag of any other shape is treated as mis-published and skipped.
 - **It is not a draft.**
@@ -57,8 +60,8 @@ There is no CI workflow and no automated reviewer, so the whole bar in
 `.github/workflows/release.yml` builds and publishes the release on GitHub Actions.
 Choose **Actions** → **Release** → **Run workflow** and set the channel and version.
 
-- **channel**: `beta` or `stable`. Each builds a distinct app (`Tinycast Beta.app` / `Tinycast.app`)
-  with its own bundle id, alongside the local `Tinycast Dev.app`. A new beta dispatch adds
+- **channel**: `beta` or `stable`. Each builds a distinct app (`BetterCast Beta.app` / `BetterCast.app`)
+  with its own bundle id, alongside the local `BetterCast Dev.app`. A new beta dispatch adds
   `-beta.N` using the Actions run number. A retry keeps that number. Stable ships the version as-is.
 - **version**: base semver, e.g. `0.2.0`.
 
@@ -70,7 +73,7 @@ it also announces the release on Discord. A stable run also dispatches the Websi
 the site reads the latest version and the [changelog](https://tinycast.dev/changelog/) from GitHub at
 build time.
 
-The workflow verifies that the app, `ClipboardTextHelper`, `FileIndexHelper` and `Tinycast Dictation`
+The workflow verifies that the app, `ClipboardTextHelper`, `FileIndexHelper` and `BetterCast Dictation`
 each contain only arm64 code and target macOS 26.0. The app’s `LSMinimumSystemVersion` must
 also be `26.0`.
 

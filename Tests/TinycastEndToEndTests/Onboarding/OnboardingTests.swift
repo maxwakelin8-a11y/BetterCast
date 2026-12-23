@@ -16,7 +16,7 @@ extension DesktopTests {
                 try waitForWelcome(in: app)
                 try app.buttons[XCUIIdentifierCloseWindow].clickWhenReady()
                 try desktop.search().requireText("")
-                let welcome = app.staticTexts["Welcome to Tinycast"]
+                let welcome = app.staticTexts["Welcome to BetterCast"]
                 try welcome.requireGone()
                 try desktop.relaunch()
                 try welcome.requireGone()
@@ -28,7 +28,7 @@ extension DesktopTests {
                 let app = desktop.app
                 try waitForWelcome(in: app)
                 desktop.key(.escape)
-                let welcome = app.staticTexts["Welcome to Tinycast"]
+                let welcome = app.staticTexts["Welcome to BetterCast"]
                 try welcome.requireVisible()
                 app.buttons["onboarding.primary"].click()
                 let pasteSetup = app.staticTexts["Paste in Active App"]
@@ -61,13 +61,13 @@ extension DesktopTests {
                 primary.click()
                 try desktop.search().requireText("")
                 try desktop.relaunch()
-                try app.staticTexts["Welcome to Tinycast"].requireGone()
+                try app.staticTexts["Welcome to BetterCast"].requireGone()
                 try primary.requireGone()
             }
         }
 
         private func waitForWelcome(in app: XCUIApplication) throws {
-            try app.staticTexts["Welcome to Tinycast"].requireVisible()
+            try app.staticTexts["Welcome to BetterCast"].requireVisible()
             // The wizard can enter the accessibility tree behind the previous app.
             app.activate()
             let next = app.buttons["onboarding.primary"]

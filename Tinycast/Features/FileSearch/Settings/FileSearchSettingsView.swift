@@ -58,8 +58,10 @@ private struct FileSearchAccessSection: View {
             } label: {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     SettingsRowTitle(.fileSearchFullDiskAccess, "Full Disk Access")
-                    Text(granted ? "Tinycast can index every folder." : "File Search can’t index without it.")
-                        .foregroundStyle(.secondary)
+                    Text(
+                        granted ? "BetterCast can index every folder." : "File Search can’t index without it."
+                    )
+                    .foregroundStyle(.secondary)
                 }
             }
         } header: {
@@ -69,7 +71,7 @@ private struct FileSearchAccessSection: View {
                 Text(
                     """
                     File Search builds a private index on this Mac. In System Settings, open \
-                    Privacy & Security › Full Disk Access and select Tinycast. If Tinycast isn’t \
+                    Privacy & Security › Full Disk Access and select BetterCast. If BetterCast isn’t \
                     listed, click + and choose it from Applications.
                     """
                 )

@@ -17,7 +17,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
-               BuildableName = "Tinycast Dev E2E.app"
+               BuildableName = "BetterCast Dev E2E.app"
                BlueprintName = "Tinycast"
                ReferencedContainer = "container:Tinycast.xcodeproj">
             </BuildableReference>
@@ -35,7 +35,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "51DBA6947AFD8275A0DF8DA0"
-            BuildableName = "Tinycast Dev E2E.app"
+            BuildableName = "BetterCast Dev E2E.app"
             BlueprintName = "Tinycast"
             ReferencedContainer = "container:Tinycast.xcodeproj">
          </BuildableReference>

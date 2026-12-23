@@ -225,7 +225,7 @@ final class DictationSketcher: DictationSketching {
             Permissions.requestScreenRecording()
         }
         showMessage(
-            String(localized: "Allow Tinycast to record the screen in System Settings to draw on it"),
+            String(localized: "Allow BetterCast to record the screen in System Settings to draw on it"),
             .danger)
         return false
     }

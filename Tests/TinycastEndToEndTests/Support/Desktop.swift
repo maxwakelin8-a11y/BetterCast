@@ -58,7 +58,7 @@ struct Desktop {
     }
 
     func openHistory() async throws {
-        let url = try #require(URL(string: "tinycast-dev-e2e://command/calculator-history"))
+        let url = try #require(URL(string: "bettercast-dev-e2e://command/calculator-history"))
         try await reopen(url: url)
     }
 

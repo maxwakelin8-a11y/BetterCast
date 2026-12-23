@@ -18,7 +18,7 @@ extension DesktopTests {
                 try saveLink(desktop, template: template)
                 try search.requireText("")
                 desktop.command("n")
-                let draft = "tinycast-dev-e2e://command/create-note?fallbackText=Second-" + template
+                let draft = "bettercast-dev-e2e://command/create-note?fallbackText=Second-" + template
                 try enterLink(desktop, link: draft)
                 try desktop.app.staticTexts["A quicklink with this name already exists."].requireVisible()
                 try desktop.app.textViews["Quicklink link"].requireText(draft)
@@ -211,7 +211,7 @@ extension DesktopTests {
         }
 
         private func saveLink(_ desktop: Desktop, command: String = "create-note", template: String) throws {
-            let link = "tinycast-dev-e2e://command/\(command)?fallbackText=" + template
+            let link = "bettercast-dev-e2e://command/\(command)?fallbackText=" + template
             try enterLink(desktop, link: link)
             try desktop.app.textViews["Quicklink link"].requireGone()
         }

@@ -5,8 +5,8 @@ and a one-off window size. Karabiner-Elements, a Shortcut, a script, a Stream De
 drive Tinycast without a chord of its own:
 
 ```sh
-open -g "tinycast://command/clipboard-history"
-open -g "tinycast://command/search-files?fallbackText=~/Downloads/"
+open -g "bettercast://command/clipboard-history"
+open -g "bettercast://command/search-files?fallbackText=~/Downloads/"
 ```
 
 A link can carry input: text, field values and an editor's contents. **Copy Deeplink** gives the
@@ -43,7 +43,7 @@ Settings shortcut field; only the Settings window sets it.
 - **A link that launches the app waits for `start`.** `AppCore.handleOpenURL` queues until every
   handler is wired, then runs the queue in order. Extension commands also wait for the initial
   manifest scan.
-- **The scheme is the channel's own.** Release answers `tinycast://`, Debug `tinycast-dev://`, set by
+- **The scheme is the channel's own.** Release answers `bettercast://`, Debug `bettercast-dev://`, set by
   `TINYCAST_URL_SCHEME` in the Xcode project and read through `AppURLScheme`.
 - **A link never runs shell text unasked.** Open in Browser, Run Shell Command and Quit have no link,
   and any link from outside that carries input asks first, so typed text is never one Return from
@@ -59,27 +59,27 @@ Settings shortcut field; only the Settings window sets it.
 
 | Link                                        | Does                                                            |
 | ------------------------------------------- | --------------------------------------------------------------- |
-| `tinycast://`                               | Opens the launcher                                              |
-| `tinycast://search?fallbackText=2%2B2`      | Opens the launcher with the text typed                          |
-| `tinycast://command/<slug>`                 | Runs a built-in command                                         |
-| `tinycast://window-command/left-half`       | Runs a window command                                           |
-| `tinycast://system-action/lock-screen`      | Runs a system action                                            |
-| `tinycast://window-size/<uuid>`             | Applies a saved window size                                     |
-| `tinycast://window-size?arguments={…}`      | Applies a size spelled out in the link                          |
-| `tinycast://window-layout/<uuid>`           | Applies a window layout                                         |
-| `tinycast://window-room/<uuid>`             | Enters a room                                                   |
-| `tinycast://quick-action/<uuid>`            | Runs a custom Quick Action                                      |
-| `tinycast://custom-command/<uuid>`          | Runs a custom command                                           |
-| `tinycast://extension-command/<id>/<name>`  | Runs a command declared by the installed extension               |
-| `tinycast://quicklink/<uuid>`               | Opens a quicklink                                               |
-| `tinycast://apple-shortcut/<uuid>`          | Runs an Apple Shortcut                                          |
-| `tinycast://snippet/<percent-encoded path>` | Expands a snippet                                               |
-| `tinycast://note/<file name>`               | Opens that note                                                 |
-| `tinycast://chat/<uuid>`                    | Opens that saved chat in the AI Chat window                     |
-| `tinycast://settings/<tab>`                 | Opens Settings on a tab (`SettingsTab.slug`)                    |
+| `bettercast://`                               | Opens the launcher                                              |
+| `bettercast://search?fallbackText=2%2B2`      | Opens the launcher with the text typed                          |
+| `bettercast://command/<slug>`                 | Runs a built-in command                                         |
+| `bettercast://window-command/left-half`       | Runs a window command                                           |
+| `bettercast://system-action/lock-screen`      | Runs a system action                                            |
+| `bettercast://window-size/<uuid>`             | Applies a saved window size                                     |
+| `bettercast://window-size?arguments={…}`      | Applies a size spelled out in the link                          |
+| `bettercast://window-layout/<uuid>`           | Applies a window layout                                         |
+| `bettercast://window-room/<uuid>`             | Enters a room                                                   |
+| `bettercast://quick-action/<uuid>`            | Runs a custom Quick Action                                      |
+| `bettercast://custom-command/<uuid>`          | Runs a custom command                                           |
+| `bettercast://extension-command/<id>/<name>`  | Runs a command declared by the installed extension               |
+| `bettercast://quicklink/<uuid>`               | Opens a quicklink                                               |
+| `bettercast://apple-shortcut/<uuid>`          | Runs an Apple Shortcut                                          |
+| `bettercast://snippet/<percent-encoded path>` | Expands a snippet                                               |
+| `bettercast://note/<file name>`               | Opens that note                                                 |
+| `bettercast://chat/<uuid>`                    | Opens that saved chat in the AI Chat window                     |
+| `bettercast://settings/<tab>`                 | Opens Settings on a tab (`SettingsTab.slug`)                    |
 
 A row's path is its `AppEntry.id` with the first `:` turned into `/`: `command:clipboard-history`
-becomes `tinycast://command/clipboard-history`. Built-in commands use their `CommandID` slug. Quick
+becomes `bettercast://command/clipboard-history`. Built-in commands use their `CommandID` slug. Quick
 AI keeps the slug it shipped with, `ai-chat`, and the AI Chat window is `ai-chat-window`. Rows you
 create are keyed by UUID, which survives a rename. A note is known only by its file name, so
 renaming a note breaks its link; the store then reports the missing file.
@@ -123,7 +123,7 @@ row's fields, as a hotkey with no selection does. Any other target ignores its i
 For an extension command, use a single `arguments` object with the manifest's field names and
 exact choice values. An omitted field uses its declared default. If a required value is missing,
 the launcher keeps the supplied values and asks for the rest. A quicklink such as
-`tinycast://extension-command/example/search?fallbackText={argument}` can pass its search text
+`bettercast://extension-command/example/search?fallbackText={argument}` can pass its search text
 to a command with exactly one text field.
 
 Unknown names, invalid choices, secure fields, positional values, context and extra parameters
@@ -215,7 +215,7 @@ Sequentially want `open -g`.
         }
       },
       "to": [
-        { "shell_command": "open -g 'tinycast://command/clipboard-history'" }
+        { "shell_command": "open -g 'bettercast://command/clipboard-history'" }
       ]
     }
   ]

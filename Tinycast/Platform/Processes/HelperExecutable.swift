@@ -16,9 +16,9 @@ nonisolated enum HelperExecutable {
     #else
         private static let directory = Bundle.main.bundleURL.appending(path: "Contents/Helpers")
         #if DEBUG
-            private static let name = "Tinycast Dev Dictation"
+            private static let name = "BetterCast Dev Dictation"
         #else
-            private static let name = "Tinycast Dictation"
+            private static let name = "BetterCast Dictation"
         #endif
         static let dictation = directory.appending(path: "\(name).app/Contents/MacOS/\(name)")
     #endif

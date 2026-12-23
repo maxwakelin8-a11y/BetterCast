@@ -1,64 +1,51 @@
 <h1 align="center">
-  <a href="https://tinycast.dev"><img src="docs/images/icon.png" alt="Tinycast app icon" width="128" height="128"></a><br>
-  Tinycast
+  <img src="docs/images/icon.png" alt="BetterCast app icon" width="128" height="128"><br>
+  BetterCast
 </h1>
 
 <p align="center">
-  A native macOS launcher built for productivity. Fast, lightweight, and open source.
+  Dictation that runs on your Mac, inside a native launcher.
 </p>
 
-<p align="center">
-  <a href="https://tinycast.dev"><strong>Website</strong></a> ·
-  <a href="#install"><strong>Install</strong></a> ·
-  <a href="https://tinycast.dev/docs/"><strong>Docs</strong></a> ·
-  <a href="https://tinycast.dev/support"><strong>Support</strong></a>
-</p>
+BetterCast is a fork of [Tinycast](https://github.com/abue-ammar/tinycast) by Abue Ammar, with its
+dictation rebuilt. The launcher, clipboard history, snippets, window management and the rest are
+Tinycast's work. If you want the launcher without this dictation, install Tinycast.
 
-<p align="center">
-  <a href="https://github.com/abue-ammar/tinycast/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/release/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;label=RELEASE&amp;logo=lu:Tag&amp;valueColor=60A5FA" /><img alt="Latest release" src="https://shieldcn.dev/github/release/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;label=RELEASE&amp;logo=lu:Tag&amp;valueColor=2563EB" /></picture></a>
-  <a href="https://github.com/abue-ammar/tinycast/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/downloads/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;label=DOWNLOADS&amp;logo=lu:CloudDownload&amp;valueColor=A78BFA" /><img alt="Total downloads" src="https://shieldcn.dev/github/downloads/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;label=DOWNLOADS&amp;logo=lu:CloudDownload&amp;valueColor=7C3AED" /></picture></a>
-  <a href="https://github.com/abue-ammar/tinycast/actions/workflows/release.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;workflow=release.yml&amp;label=BUILD&amp;logo=lu:Hammer&amp;valueColor=4ADE80" /><img alt="Release build status" src="https://shieldcn.dev/github/ci/abue-ammar/tinycast.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;workflow=release.yml&amp;label=BUILD&amp;logo=lu:Hammer&amp;valueColor=16A34A" /></picture></a>
-  <a href="https://discord.gg/v2Eeb4QQy3"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/DISCORD-JOIN.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=discord&amp;valueColor=A5B4FC" /><img alt="Join the Tinycast Discord" src="https://shieldcn.dev/badge/DISCORD-JOIN.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=discord&amp;valueColor=5865F2" /></picture></a>
-  <br>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/MACOS-26%2B.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=apple" /><img alt="macOS 26 or later" src="https://shieldcn.dev/badge/MACOS-26%2B.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=apple" /></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/SWIFT-6.4.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=swift&amp;valueColor=FB923C" /><img alt="Swift 6.4" src="https://shieldcn.dev/badge/SWIFT-6.4.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=swift&amp;valueColor=EA580C" /></picture>
-  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/LICENSE-AGPL--3.0.svg?variant=ghost&amp;font=geist-mono&amp;mode=dark&amp;logo=lu:Scale" /><img alt="License: AGPL-3.0" src="https://shieldcn.dev/badge/LICENSE-AGPL--3.0.svg?variant=ghost&amp;font=geist-mono&amp;mode=light&amp;logo=lu:Scale" /></picture></a>
-</p>
+## Dictation
 
-<p align="center">
-  <img src="docs/screenshot.jpg" alt="Tinycast command palette">
-</p>
+- **Local speech recognition.** Cohere Transcribe 2, or the smaller Nano, both 4-bit. Neither is
+  bundled; Settings downloads the one you choose. Audio is never uploaded.
+- **Talk from anywhere.** Hold 🌐 to talk, double-tap it to keep recording hands-free, or use a key
+  chord or a mouse button.
+- **Modes.** Each has its own rewriting, vocabulary, context and output, and can switch on by itself
+  for an app or website.
+- **Rewriting.** Apple Intelligence on the Mac, or a provider you set up yourself.
+- **Vocabulary, replacements and spoken snippets.**
+- **History** you can search, replay, reprocess and export.
+- **Audio and video files**, transcribed to text or subtitles.
+- **Draw** on the screen while you talk, and keep the picture with the recording.
+- **A `bettercast` command and MCP server**, and pop-ups that let you answer Claude Code, Codex or
+  Cursor by voice.
 
-Built with SwiftUI and AppKit. No dependencies, no Electron, no telemetry.
+[How dictation works](docs/features/dictation.md)
 
-[Explore all features →](https://tinycast.dev/#features)
+## Build
 
-For anything private, feel free to email [hello@tinycast.dev](mailto:hello@tinycast.dev).
+There are no downloads yet. You need an Apple silicon Mac with macOS 26 or newer, and Xcode 27.
 
-## Install
+1. Create the local signing identity: [signing.md](docs/signing.md).
+2. Open `Tinycast.xcodeproj` and run the `Tinycast` scheme.
 
-On an Apple silicon Mac with macOS 26 or newer:
+The project, module and folders keep Tinycast's name so changes from upstream merge cleanly.
+`website/` is Tinycast's site and isn't used here. More in [development.md](docs/development.md).
 
-```sh
-brew install --cask tinycast
-brew install --cask tinycast@beta
-```
-
-Or download the notarized DMG from [Releases](https://github.com/abue-ammar/tinycast/releases)
-and drag `Tinycast.app` to `/Applications`.
-
-**Intel Mac?** [View release](https://github.com/abue-ammar/tinycast/releases/tag/v0.19.1)
+A build has its own bundle ID and settings, so it runs beside Tinycast. It never updates itself:
+see [updates.md](docs/features/updates.md).
 
 ## Support
 
-Tinycast is free and stays free. If it earns a place on your Mac, consider supporting its
-development. Thank you!
-
-<p align="center">
-  <a href="https://tinycast.dev/support"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/SUPPORT-CARD.svg?variant=outline&amp;size=lg&amp;font=geist-mono&amp;mode=dark&amp;logo=lu:CircleDollarSign&amp;logoColor=A78BFA&amp;valueColor=A78BFA" /><img alt="Support by card payment" src="https://shieldcn.dev/badge/SUPPORT-CARD.svg?variant=outline&amp;size=lg&amp;font=geist-mono&amp;mode=light&amp;logo=lu:CircleDollarSign&amp;logoColor=7C3AED&amp;valueColor=7C3AED" /></picture></a>
-  <a href="https://tinycast.dev/support?method=crypto"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/SUPPORT-CRYPTO.svg?variant=outline&amp;size=lg&amp;font=geist-mono&amp;mode=dark&amp;logo=lu:Bitcoin&amp;logoColor=FBBF24&amp;valueColor=FBBF24" /><img alt="Support with crypto" src="https://shieldcn.dev/badge/SUPPORT-CRYPTO.svg?variant=outline&amp;size=lg&amp;font=geist-mono&amp;mode=light&amp;logo=lu:Bitcoin&amp;logoColor=B45309&amp;valueColor=B45309" /></picture></a>
-</p>
+Tinycast's author made nearly everything here. [Support Tinycast](https://tinycast.dev/support).
 
 ## License
 
-Tinycast is licensed under the [AGPL-3.0 license](LICENSE).
+[AGPL-3.0](LICENSE), like Tinycast. Third-party notices are in [NOTICE.md](NOTICE.md).

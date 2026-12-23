@@ -60,7 +60,7 @@ struct HyperKeySettingsSection: View {
                     SettingsRowTitle(.generalHyperKey, "Secure Input Compatibility")
                     Text(
                         """
-                        Tinycast's Hyper shortcuts also work in password fields and secure terminals, \
+                        BetterCast's Hyper shortcuts also work in password fields and secure terminals, \
                         where Right Control (⌃) with the same key triggers them. \
                         While on, Right Control (⌃) acts as the Hyper Key too.
                         """)
@@ -118,7 +118,7 @@ struct HyperKeySettingsSection: View {
             case .blocked(let appName):
                 return String(localized: "\(appName) runs its own Hyper Key. Quit it to use this one.")
             case .remapUnavailable:
-                return String(localized: "Tinycast couldn’t confirm the Caps Lock mapping.")
+                return String(localized: "BetterCast couldn’t confirm the Caps Lock mapping.")
             case .paused:
                 return String(
                     localized: "The key works normally during sleep, screen lock or user switching.")

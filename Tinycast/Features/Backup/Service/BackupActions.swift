@@ -73,7 +73,7 @@ enum BackupActions {
     }
 
     static func runExportCommand(core: AppCore) async {
-        guard let destination = chooseSaveLocation(named: "Tinycast", type: .tinycastBackup) else { return }
+        guard let destination = chooseSaveLocation(named: "BetterCast", type: .tinycastBackup) else { return }
         do {
             let result = try await exportBackup(core: core, categories: BackupCategory.all, to: destination)
             await present(
@@ -206,7 +206,7 @@ enum BackupActions {
             parts.append(String(localized: "Imported \(imported.formatted(.list(type: .and)))."))
         }
         if raycast && !parts.isEmpty {
-            parts.append(String(localized: "Quit and reopen Tinycast to finish."))
+            parts.append(String(localized: "Quit and reopen BetterCast to finish."))
         }
 
         let settings = summary.settings ?? SettingsBackup.ApplySummary()

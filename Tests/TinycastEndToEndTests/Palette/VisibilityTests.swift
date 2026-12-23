@@ -54,8 +54,8 @@ extension DesktopTests {
             try #require(sqlite3_open_v2(url.path, &database, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK)
             let insert = """
                 INSERT INTO quicklinks (id, name, link, created_at, is_enabled) VALUES
-                    ('\(UUID())', 'Cobalt Three', 'tinycast-dev-e2e://command/calculator-history', 0, 1),
-                    ('\(UUID())', 'Cobalt Four', 'tinycast-dev-e2e://command/calculator-history', 0, 0)
+                    ('\(UUID())', 'Cobalt Three', 'bettercast-dev-e2e://command/calculator-history', 0, 1),
+                    ('\(UUID())', 'Cobalt Four', 'bettercast-dev-e2e://command/calculator-history', 0, 0)
                 """
             try #require(sqlite3_exec(database, insert, nil, nil, nil) == SQLITE_OK)
         }

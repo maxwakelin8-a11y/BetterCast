@@ -45,10 +45,10 @@ struct SupportWindowView: View {
 
     private var pitch: some View {
         VStack(spacing: Theme.Spacing.md) {
-            Text("Enjoying \(Bundle.main.appDisplayName)?")
+            Text("\(Bundle.main.appDisplayName) is built on Tinycast")
                 .font(.largeTitle.weight(.bold))
                 .accessibilityAddTraits(.isHeader)
-            Text("If it earns a place on your Mac, consider supporting its development.")
+            Text("If it earns a place on your Mac, consider supporting Tinycast’s development.")
                 .font(.title3)
                 .foregroundStyle(Theme.Colors.textSecondary)
                 .frame(maxWidth: Self.pitchWidth)
@@ -61,7 +61,7 @@ struct SupportWindowView: View {
         Button {
             support.openCheckout()
         } label: {
-            Label(String(localized: "Support \(Bundle.main.appDisplayName)"), systemImage: "heart.fill")
+            Label(String(localized: "Support Tinycast"), systemImage: "heart.fill")
                 .font(.headline)
                 .padding(.horizontal, Theme.Spacing.md)
         }

@@ -12,13 +12,13 @@ final class ExtensionSnapshotStore {
     }
 
     private nonisolated static let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "Extensions")
+        subsystem: Bundle.main.bundleIdentifier ?? "com.maxwakelin.bettercast", category: "Extensions")
 
     private var snapshots: Snapshots
     private var memoryMenuBars: [String: ExtensionUI.MenuBar] = [:]
     private let fileURL: URL
     private let readOnly: Bool
-    private let writer = DispatchQueue(label: "com.abueammar.tinycast.extension-snapshots")
+    private let writer = DispatchQueue(label: "com.maxwakelin.bettercast.extension-snapshots")
 
     init(
         fileURL: URL = AppPaths.caches()

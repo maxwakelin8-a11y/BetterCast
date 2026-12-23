@@ -9,7 +9,7 @@
   content, they take selection.
 - `AppCore` owns `WidgetCoordinator`. The visible row drives work with SwiftUI tasks. The gallery
   uses fixed examples and can run in the Settings process without the launcher or live providers.
-  The eleven built-in cards work with Extensions disabled. Tinycast Dev also lists widgets
+  The eleven built-in cards work with Extensions disabled. BetterCast Dev also lists widgets
   supplied by enabled native extensions.
 - A card cannot enable its source. Calendar, Notes and AI keep their own switches and access
   checks. A disabled card offers setup. Hiding note and chat titles also hides the named items in
@@ -111,7 +111,7 @@ the URL cache. A single per-channel cache file holds the last forecast. Successf
 at least three hours and respect the server expiry. Revalidation uses the last modification time.
 A failed request retries after five minutes or on demand. Readings expire after six hours.
 
-### Extension lists in Tinycast Dev
+### Extension lists in BetterCast Dev
 
 Build and pack [Hello](../development.md#developer-mode-for-extensions). In **Settings → Widgets**,
 add **Browse Sample Tasks**. The gallery reads each installed command’s title and shows sample

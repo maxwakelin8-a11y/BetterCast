@@ -60,7 +60,8 @@ enum WeatherService {
         let version =
             Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Dev"
         request.setValue(
-            "Tinycast/\(version) https://github.com/abue-ammar/tinycast", forHTTPHeaderField: "User-Agent")
+            "BetterCast/\(version) https://github.com/maxwakelin8-a11y/BetterCast",
+            forHTTPHeaderField: "User-Agent")
         if previous?.place == place {
             request.setValue(previous?.lastModified, forHTTPHeaderField: "If-Modified-Since")
         }

@@ -7,6 +7,8 @@ struct CloudSyncDevicesSection: View {
 
     private var cloud: MainAppStatus.CloudSync { mainApp.status.cloudSync }
 
+    private let lastSeenFormat = Date.RelativeFormatStyle(presentation: .named)
+
     var body: some View {
         Section {
             LabeledContent {
@@ -22,7 +24,7 @@ struct CloudSyncDevicesSection: View {
                     .textFieldStyle(.plain)
                     .onSubmit { mainApp.send(.renameThisMac(name)) }
                     .accessibilityLabel("This Mac's name")
-                Text("Tinycast \(DeviceSyncSource.appVersion)")
+                Text("BetterCast \(DeviceSyncSource.appVersion)")
             }
             ForEach(cloud.otherDevices) { device in
                 LabeledContent {
@@ -30,7 +32,7 @@ struct CloudSyncDevicesSection: View {
                 } label: {
                     Text(device.name)
                     Text(
-                        "Tinycast \(device.appVersion) · last synced \(device.lastSeen, format: .relative(presentation: .named))"
+                        "BetterCast \(device.appVersion) · last synced \(device.lastSeen, format: lastSeenFormat)"
                     )
                 }
             }

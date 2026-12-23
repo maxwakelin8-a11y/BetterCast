@@ -1,4 +1,8 @@
-# Tinycast
+# BetterCast
+
+A fork of [Tinycast](https://github.com/abue-ammar/tinycast) with its own dictation. The module, folders,
+schemes and internal identifiers keep the Tinycast name so upstream merges stay small; anything a user
+sees says BetterCast, except where it credits Tinycast. The docs say Tinycast for the app they share.
 
 A native macOS menu-bar launcher: fuzzy app launcher, global and per-app hotkeys, a text/image
 clipboard history, an inline calculator, a floating note, snippets, quicklinks, window management
@@ -135,7 +139,7 @@ feature's doc, under its own `## Invariants`.
   constant or type instead. Cap 100 characters, delete rather than update, and never comment a change
   you just made. Nothing lints this; get it right the first time.
   Full rules: [standards.md#comments](docs/standards.md#comments).
-- **Debug builds are their own channel** (`Tinycast Dev.app` / `com.abueammar.tinycast.dev`), so a
+- **Debug builds are their own channel** (`BetterCast Dev.app` / `com.maxwakelin.bettercast.dev`), so a
   local run never shares prefs, caches, TCC grants or the login item with an installed copy. Anything
   newly persisted must stay keyed by `Bundle.main.bundleIdentifier`.
 - **Tests are Swift Testing suites** (`@Suite`, `@Test`, `#expect`). Xcode hosts `TinycastTests` in the

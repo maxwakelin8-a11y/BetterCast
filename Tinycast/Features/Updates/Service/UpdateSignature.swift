@@ -1,9 +1,12 @@
 import CryptoKit
 import Foundation
 
-/// Tinycast's own Ed25519 release key: the trust that survives a change of signing identity.
+/// The app's own Ed25519 release key: the trust that survives a change of signing identity.
 enum UpdateSignature {
     private static let publicKeyInfoKey = "TinycastUpdatePublicKey"
+
+    /// Without a key nothing could be installed, so nothing is checked for either.
+    static var canVerifyUpdates: Bool { bundledKey != nil }
 
     static func isSigned(_ archive: URL, by signature: Data) -> Bool {
         guard let key = bundledKey,

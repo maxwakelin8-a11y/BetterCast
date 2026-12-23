@@ -66,9 +66,9 @@ extension UpdatesSuite {
         }
 
         @Test(arguments: [
-            (String?.some("com.abueammar.tinycast"), ReleaseChannel.stable, true),
-            ("com.abueammar.tinycast.beta", .beta, true),
-            ("com.abueammar.tinycast.dev", .development, false),
+            (String?.some("com.maxwakelin.bettercast"), ReleaseChannel.stable, true),
+            ("com.maxwakelin.bettercast.beta", .beta, true),
+            ("com.maxwakelin.bettercast.dev", .development, false),
             (String?.none, .development, false)
         ])
         func bundleIdentitySelectsWhetherAndHowTheAppUpdates(
@@ -96,7 +96,7 @@ extension UpdatesSuite {
             #expect(release.version == expected)
             #expect(release.tag == "v0.3.0")
             #expect(release.assetSize == 1024)
-            #expect(release.assetURL.lastPathComponent == "Tinycast-0.3.0.zip")
+            #expect(release.assetURL.lastPathComponent == "BetterCast-0.3.0.zip")
             #expect(release.publishedAt != nil)
         }
 
@@ -104,7 +104,7 @@ extension UpdatesSuite {
             let expected = try #require(AppVersion("0.4.0-beta.2"))
             let release = try #require(ReleaseFeed.newest(from: channelFeed, channel: .beta))
             #expect(release.version == expected)
-            #expect(release.assetURL.lastPathComponent == "Tinycast-0.4.0-beta.2.zip")
+            #expect(release.assetURL.lastPathComponent == "BetterCast-0.4.0-beta.2.zip")
         }
 
         @Test func developmentNeverGetsAnOfferEvenWhenTheFeedHasReleases() throws {
@@ -118,9 +118,9 @@ extension UpdatesSuite {
 
         @Test(arguments: [
             Release(tag: "v0.3.0", draft: true), Release(tag: "v0.3.0", assets: []),
-            Release(tag: "v0.3.0", assets: ["Tinycast-0.3.0.dmg"]),
-            Release(tag: "v0.3.0", assets: ["Tinycast-Universal-0.3.0.zip"]),
-            Release(tag: "v0.3.0", assets: ["Tinycast-0.2.0.zip"]),
+            Release(tag: "v0.3.0", assets: ["BetterCast-0.3.0.dmg"]),
+            Release(tag: "v0.3.0", assets: ["BetterCast-Universal-0.3.0.zip"]),
+            Release(tag: "v0.3.0", assets: ["BetterCast-0.2.0.zip"]),
             Release(tag: "nightly"), Release(tag: "v0.3.0-beta.1")
         ])
         private func theFeedSkipsUninstallableReleases(_ release: Release) throws {
@@ -161,16 +161,16 @@ extension UpdatesSuite {
 
         @Test func aMixedReleaseUsesTheVersionedZipAndItsOwnSignature() throws {
             let body = try feedWithAssets([
-                "Tinycast-Universal-1.0.0.zip", "Tinycast-Universal-1.0.0.zip.sig",
-                "Tinycast-1.0.0.dmg", "Tinycast-1.0.0.zip", "Tinycast-1.0.0.zip.sig"
+                "BetterCast-Universal-1.0.0.zip", "BetterCast-Universal-1.0.0.zip.sig",
+                "BetterCast-1.0.0.dmg", "BetterCast-1.0.0.zip", "BetterCast-1.0.0.zip.sig"
             ])
             let release = try #require(ReleaseFeed.newest(from: body, channel: .stable))
-            #expect(release.assetURL.lastPathComponent == "Tinycast-1.0.0.zip")
-            #expect(release.signatureURL?.lastPathComponent == "Tinycast-1.0.0.zip.sig")
+            #expect(release.assetURL.lastPathComponent == "BetterCast-1.0.0.zip")
+            #expect(release.signatureURL?.lastPathComponent == "BetterCast-1.0.0.zip.sig")
         }
 
         @Test func anUnsignedZipCanStillBeOfferedForIdentityVerification() throws {
-            let body = try feedWithAssets(["Tinycast-1.0.0.zip", "Tinycast-Universal-1.0.0.zip.sig"])
+            let body = try feedWithAssets(["BetterCast-1.0.0.zip", "BetterCast-Universal-1.0.0.zip.sig"])
             let release = try #require(ReleaseFeed.newest(from: body, channel: .stable))
             #expect(release.signatureURL == nil)
         }
@@ -277,7 +277,7 @@ extension UpdatesSuite {
                 self.tag = tag
                 self.prerelease = prerelease
                 self.draft = draft
-                self.assets = (assets ?? ["Tinycast-\(tag.dropFirst()).zip"]).map(Asset.init(name:))
+                self.assets = (assets ?? ["BetterCast-\(tag.dropFirst()).zip"]).map(Asset.init(name:))
             }
 
             private enum CodingKeys: String, CodingKey {

@@ -1,4 +1,8 @@
-# Contributing to Tinycast
+# Contributing to BetterCast
+
+Report dictation problems and anything else that is only in BetterCast in
+[its issues](https://github.com/maxwakelin8-a11y/BetterCast/issues). The rest of the app is Tinycast's: if
+the same thing happens there, take it to Tinycast. What follows is Tinycast's guide.
 
 Check existing [discussions](https://github.com/abue-ammar/tinycast/discussions),
 [issues](https://github.com/abue-ammar/tinycast/issues) and
@@ -24,7 +28,7 @@ Read the [Code of Conduct](CODE_OF_CONDUCT.md) too. It covers notifications, spa
 
 - An Apple silicon Mac with macOS 26 or later and Xcode 27. Do the one-time signing setup
   ([`docs/signing.md`](docs/signing.md) §1).
-- `open Tinycast.xcodeproj` → ⌘R. Debug builds are their own channel (`Tinycast Dev.app`).
+- `open Tinycast.xcodeproj` → ⌘R. Debug builds are their own channel (`BetterCast Dev.app`).
 - Open the repository root in VS Code with the Swift extension for automatic indexing and the
   Testing view. Xcode and SwiftPM include files added to the target's folder automatically.
 - Details: [`docs/development.md`](docs/development.md). Architecture:

@@ -172,7 +172,7 @@ extension UpdatesSuite {
             Data(
                 """
                 [{"tag_name":"v\(version)","prerelease":false,"draft":false,"assets":[
-                    {"name":"Tinycast-\(version).zip","size":100,
+                    {"name":"BetterCast-\(version).zip","size":100,
                      "browser_download_url":"https://example.com/update.zip"}
                 ]}]
                 """.utf8)

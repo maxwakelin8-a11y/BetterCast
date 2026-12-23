@@ -139,7 +139,7 @@ extension ClipboardSuite {
         }
 
         @Test func aURLAndADisplayNameOnOneItemReadAsTheFile() throws {
-            let file = try scratch.file("Tinycast-Settings-2026-08-20.json")
+            let file = try scratch.file("BetterCast-Settings-2026-08-20.json")
             let item = NSPasteboardItem()
             item.setData(file.dataRepresentation, forType: .fileURL)
             item.setString(file.lastPathComponent, forType: .string)
@@ -149,7 +149,7 @@ extension ClipboardSuite {
         }
 
         @Test func aFileURLCarriedAsAStringReadsAsTheFile() throws {
-            let file = try scratch.file("Tinycast-Settings-2026-08-20.json")
+            let file = try scratch.file("BetterCast-Settings-2026-08-20.json")
             let item = NSPasteboardItem()
             item.setString(file.absoluteString, forType: .fileURL)
             let board = boards.make()
@@ -158,7 +158,7 @@ extension ClipboardSuite {
         }
 
         @Test func aBareFileNameIsTextNotAFile() {
-            let board = boards.text("Tinycast-Settings-2026-08-20.json")
+            let board = boards.text("BetterCast-Settings-2026-08-20.json")
             #expect(PasteboardFiles.urls(on: board).isEmpty)
         }
 

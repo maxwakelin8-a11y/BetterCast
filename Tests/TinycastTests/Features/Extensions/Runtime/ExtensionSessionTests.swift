@@ -1533,7 +1533,7 @@ extension ExtensionsSuite.Runtime {
             try session.launch()
             await ends(session)
             #expect(session.state == .gone)
-            #expect(calls == [.copy(text: "Hello from Tinycast!")])
+            #expect(calls == [.copy(text: "Hello from BetterCast!")])
             #expect(huds == ["Copied"])
         }
 

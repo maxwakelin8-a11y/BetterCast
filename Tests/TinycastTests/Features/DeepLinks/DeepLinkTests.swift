@@ -108,8 +108,8 @@ struct DeepLinkTests {
 
     @Test func aLinkIsBuiltInTheSchemeItIsGiven() {
         #expect(
-            DeepLink.url(forEntryID: "window-command:left-half", scheme: "tinycast-dev")?.absoluteString
-                == "tinycast-dev://window-command/left-half")
+            DeepLink.url(forEntryID: "window-command:left-half", scheme: "bettercast-dev")?.absoluteString
+                == "bettercast-dev://window-command/left-half")
     }
 
     @Test func schemeAndKindAreCaseInsensitive() {
@@ -129,8 +129,8 @@ struct DeepLinkTests {
     }
 
     @Test(arguments: [
-        ("tinycast-dev://command/clipboard-history", "tinycast"),
-        ("tinycast://command/clipboard-history", "tinycast-dev")
+        ("bettercast-dev://command/clipboard-history", "tinycast"),
+        ("tinycast://command/clipboard-history", "bettercast-dev")
     ])
     func aLinkThatIsNotThisBuildsBuiltInFallsThrough(_ link: String, _ scheme: String) {
         #expect(Self.parse(link, scheme: scheme) == nil)

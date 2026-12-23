@@ -1,7 +1,8 @@
 # Third-party notices
 
-Tinycast is licensed under the GNU Affero General Public License v3 (see [LICENSE](LICENSE)). It
-also redistributes the third-party material recorded below, under the terms stated for each.
+BetterCast is a fork of [Tinycast](https://github.com/abue-ammar/tinycast), © 2026 Abue Ammar. Both are
+licensed under the GNU Affero General Public License v3 (see [LICENSE](LICENSE)). BetterCast also
+redistributes the third-party material recorded below, under the terms stated for each.
 
 ## Weather data
 

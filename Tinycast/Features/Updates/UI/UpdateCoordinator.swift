@@ -166,7 +166,7 @@ final class UpdateCoordinator {
                     String(localized: "\(Bundle.main.appDisplayName) is up to date"))
             } else {
                 core.showMessage(
-                    String(localized: "Tinycast could not reach GitHub."), tone: .danger)
+                    String(localized: "BetterCast could not reach GitHub."), tone: .danger)
             }
         }
     }

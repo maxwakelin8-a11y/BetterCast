@@ -306,7 +306,7 @@ struct ExtensionHostCallRunner {
                 } catch let error as ExtensionWire.HostCallError {
                     return .failure(error)
                 } catch {
-                    return .failure(.failure(message: "Tinycast couldn't resolve the Automation target."))
+                    return .failure(.failure(message: "BetterCast couldn't resolve the Automation target."))
                 }
             }
         case .closePalette:
@@ -466,7 +466,7 @@ struct ExtensionHostCallRunner {
             } catch let error as AudioHardwareError {
                 return .failure(ExtensionAudioOutput.failure(error))
             } catch {
-                return .failure(.failure(message: "Tinycast could not complete the request."))
+                return .failure(.failure(message: "BetterCast could not complete the request."))
             }
         }
     }
@@ -483,7 +483,7 @@ struct ExtensionHostCallRunner {
         } catch let error as ExtensionWire.HostCallError {
             return .reply(.failure(error))
         } catch {
-            return failure("Tinycast couldn't save the power assertion.")
+            return failure("BetterCast couldn't save the power assertion.")
         }
     }
 
@@ -494,7 +494,7 @@ struct ExtensionHostCallRunner {
         } catch let error as ExtensionWire.HostCallError {
             return .reply(.failure(error))
         } catch {
-            return failure("Tinycast couldn't save the deadline.")
+            return failure("BetterCast couldn't save the deadline.")
         }
     }
 
@@ -530,7 +530,7 @@ struct ExtensionHostCallRunner {
                     (NSCocoaErrorDomain, NSFileNoSuchFileError):
                     return .failure(.fileUnavailable)
                 default:
-                    return .failure(.failure(message: "Tinycast couldn't finish the file operation."))
+                    return .failure(.failure(message: "BetterCast couldn't finish the file operation."))
                 }
             }
         }

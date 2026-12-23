@@ -41,12 +41,12 @@ nonisolated enum ExtensionDataImage {
     private static let maximumThumbnailSide = 512
     private static let maximumAnimationBytes = 4 << 20
     private static let maximumAnimationFrames = 160
-    private static let thumbnailQueue = DispatchQueue(label: "com.abueammar.tinycast.extensions.images")
+    private static let thumbnailQueue = DispatchQueue(label: "com.maxwakelin.bettercast.extensions.images")
     private static let formats = [
         UTType.png.identifier, UTType.jpeg.identifier, UTType.gif.identifier, UTType.webP.identifier
     ]
     private static let invalidImage = ExtensionWire.HostCallError.failure(
-        message: "Use a complete image within Tinycast's size limits.")
+        message: "Use a complete image within BetterCast's size limits.")
     private static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = nil

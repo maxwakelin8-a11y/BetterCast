@@ -139,10 +139,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .dictationHistory: return "Dictation History"
         case .transcribeFile: return "Transcribe File"
         case .drawOnScreen: return "Draw on Screen"
-        case .settings: return "Tinycast Settings"
-        case .about: return "About Tinycast"
+        case .settings: return "BetterCast Settings"
+        case .about: return "About BetterCast"
         case .support: return "Support Tinycast"
-        case .quit: return "Quit Tinycast"
+        case .quit: return "Quit BetterCast"
         }
     }
 

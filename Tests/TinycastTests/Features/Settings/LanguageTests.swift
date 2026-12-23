@@ -118,7 +118,8 @@ extension SettingsSuite {
             ContextualLabel(
                 key: "emoji-skin-tone-medium", source: "Medium",
                 overrides: [
-                    "es": "Medio", "ja": "中間", "ko": "중간 피부색", "pt": "Médio", "ru": "Средний", "zh-Hans": "中等"
+                    "es": "Medio", "ja": "中間", "ko": "중간 피부색", "pt": "Médio", "ru": "Средний",
+                    "zh-Hans": "中等"
                 ]),
             ContextualLabel(
                 key: "emoji-skin-tone-dark", source: "Dark",
@@ -196,7 +197,7 @@ extension SettingsSuite {
         func theCameraPrivacyPromptLoads(_ language: AppLanguage) throws {
             let prompt = try Self.strings(for: language)
                 .localizedString(forKey: "NSCameraUsageDescription", value: nil, table: "InfoPlist")
-            #expect(prompt.contains("Tinycast"))
+            #expect(prompt.contains("BetterCast"))
         }
 
         @Test(arguments: [AppLanguage.english, .french], rootSearchTerms)

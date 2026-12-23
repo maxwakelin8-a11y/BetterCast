@@ -109,7 +109,7 @@ embedded provisioning profile authorizes them. So a build claims them only when 
   CODE_SIGN_IDENTITY = Apple Development
   DEVELOPMENT_TEAM = J656U8XZ93
   TINYCAST_ENTITLEMENTS = Tinycast/TinycastCloud.entitlements
-  TINYCAST_PROVISIONING_PROFILE = Tinycast Dev Development
+  TINYCAST_PROVISIONING_PROFILE = BetterCast Dev Development
   ```
 
   Install the profile once with `./Scripts/install-provisioning-profile.sh <file>`. It names this
@@ -123,7 +123,7 @@ an App ID invalidates its profiles; remake them and replace the files.
 
 **Release only**, on both targets: `ENABLE_HARDENED_RUNTIME: YES`, which notarization requires. Debug
 must stay without it: hardened runtime turns on library validation, and Xcode's
-`Tinycast Dev.debug.dylib` is refused at launch because a self-signed identity carries no Team ID for
+`BetterCast Dev.debug.dylib` is refused at launch because a self-signed identity carries no Team ID for
 the loader to match. The flag is not part of the designated requirement, so turning it on costs no
 Accessibility grant. Each entitlement in `Tinycast/Tinycast.entitlements` earns its place:
 

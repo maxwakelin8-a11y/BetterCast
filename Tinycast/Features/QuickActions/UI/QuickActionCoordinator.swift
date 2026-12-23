@@ -88,8 +88,8 @@ final class QuickActionCoordinator {
                     title: String(localized: "Enable Quick Actions?"),
                     message: String(
                         localized: """
-                            Allow Tinycast to read and replace selected text under “\(Permissions.appControlName)”. \
-                            Tinycast reads your selection only when you run a Quick Action.
+                            Allow BetterCast to read and replace selected text under “\(Permissions.appControlName)”. \
+                            BetterCast reads your selection only when you run a Quick Action.
                             """),
                     symbol: "wand.and.sparkles", confirmTitle: String(localized: "Continue"),
                     tone: .neutral,

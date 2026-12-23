@@ -9,7 +9,7 @@ enum OnboardingSetupPages {
             VStack(spacing: compact ? Theme.Spacing.xl : Theme.Spacing.xxl) {
                 Icon(symbol: "accessibility", compact: compact)
                 Header(title: "Paste in Active App") {
-                    Text("Allow Tinycast to paste clipboard items and insert snippets in other apps.")
+                    Text("Allow BetterCast to paste clipboard items and insert snippets in other apps.")
                         .foregroundStyle(.secondary)
                 }
                 VStack(spacing: Theme.Spacing.lg) {
@@ -38,7 +38,7 @@ enum OnboardingSetupPages {
                     .background(Theme.Colors.cardFill, in: Capsule())
                     .accessibilityElement(children: .combine)
                     if access == .limited {
-                        Text("Tinycast can control only the apps you choose.")
+                        Text("BetterCast can control only the apps you choose.")
                             .font(.callout).foregroundStyle(.secondary)
                     } else if access == .notGranted {
                         Text("Optional — you can grant access later in Settings › Permissions.")

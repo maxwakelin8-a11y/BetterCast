@@ -51,20 +51,20 @@ The app target builds and embeds `ClipboardTextHelper` under `Contents/Helpers`,
 Build the app scheme to include it; copying only the main executable omits OCR support. The helper's
 executable name stays fixed even when release builds override the app's product name for a channel.
 
-Dictation similarly embeds its Swift/Core ML helper, named `Tinycast Dev Dictation` in Debug and
-`Tinycast Dictation` in Release, in an accessory `.app` bundle without a bundled icon. Model weights
+Dictation similarly embeds its Swift/Core ML helper, named `BetterCast Dev Dictation` in Debug and
+`BetterCast Dictation` in Release, in an accessory `.app` bundle without a bundled icon. Model weights
 download on demand; none are app resources.
 
 ### The dev channel
 
-Debug builds are a separate channel: **`Tinycast Dev.app`**, bundle id `com.abueammar.tinycast.dev`.
+Debug builds are a separate channel: **`BetterCast Dev.app`**, bundle id `com.maxwakelin.bettercast.dev`.
 Every persisted thing is keyed by bundle id: `~/Library/Preferences/<id>.plist` (settings and hotkey
 bindings), `~/Library/Application Support/<id>/` (the onboarding marker, Notes, snippets, quicklinks,
 clipboard history, calculator history, launch ranking and frequent emoji; Notes and snippets unless
 a folder is chosen),
 `~/Library/Caches/<id>/` (exchange rates, the update check, staged downloads), the opt-in
-`~/.config/tinycast-dev/settings.json` (`tinycast` on stable), the `tinycast-dev://` link scheme
-(`tinycast://` on stable), the `SMAppService`
+`~/.config/bettercast-dev/settings.json` (`bettercast` on stable), the `bettercast-dev://` link scheme
+(`bettercast://` on stable), the `SMAppService`
 login item, and the Accessibility / Input Monitoring (TCC) grants, so a local build can neither read
 nor clobber an installed app's state, and both run side by side.
 
@@ -84,14 +84,14 @@ Consequences worth knowing:
 
 ### Developer mode for extensions
 
-In Tinycast Dev (Debug), open **Settings › Extensions** and turn on **Enable Extensions** and
+In BetterCast Dev (Debug), open **Settings › Extensions** and turn on **Enable Extensions** and
 **Run bundles from the developer folder**. Developer Mode skips signature checks, so only
 link bundles you trust.
 
 To set up Hello, run these commands once from the root of `tinycast-extensions`.
 
 ```sh
-folder="$HOME/Library/Application Support/com.abueammar.tinycast.dev/DeveloperExtensions"
+folder="$HOME/Library/Application Support/com.maxwakelin.bettercast.dev/DeveloperExtensions"
 swift run tinycast build hello && swift run tinycast pack hello &&
   mkdir -p "$folder" &&
   ln -s "$PWD/extensions/hello/.build/hello.tcext" "$folder/"
@@ -108,7 +108,7 @@ The log clears when the run ends or you turn Developer Mode off.
 
 Settings runs as a second instance of the app, started with `--role=settings` and linked to the main app
 over its stdin and stdout, so it cannot be launched on its own. Open Settings, then attach Xcode's
-debugger to that process (Debug › Attach to Process, the `Tinycast Dev` entry whose arguments name the
+debugger to that process (Debug › Attach to Process, the `BetterCast Dev` entry whose arguments name the
 role). See [architecture.md](architecture.md#the-settings-process).
 
 ## Editor

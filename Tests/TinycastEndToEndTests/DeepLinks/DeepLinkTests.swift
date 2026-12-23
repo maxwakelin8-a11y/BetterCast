@@ -9,8 +9,8 @@ extension DesktopTests {
         @Test(arguments: Launch.palettes)
         func alwaysAllowSurvivesRelaunchOnlyForTheSameInput(_ layout: Launch) async throws {
             try await EndToEnd.run(layout) { desktop in
-                let first = try #require(URL(string: "tinycast-dev-e2e://search?fallbackText=Atlas1"))
-                let second = try #require(URL(string: "tinycast-dev-e2e://search?fallbackText=Atlas2"))
+                let first = try #require(URL(string: "bettercast-dev-e2e://search?fallbackText=Atlas1"))
+                let second = try #require(URL(string: "bettercast-dev-e2e://search?fallbackText=Atlas2"))
                 let allow = desktop.app.buttons["Always Allow"]
                 try await desktop.reopen(url: first)
                 try allow.clickWhenReady()
@@ -32,8 +32,8 @@ extension DesktopTests {
         @Test(arguments: Launch.palettes)
         func anotherAskingLinkCannotReplaceOrQueueBehindConsent(_ layout: Launch) async throws {
             try await EndToEnd.run(layout) { desktop in
-                let first = try #require(URL(string: "tinycast-dev-e2e://search?fallbackText=Atlas1"))
-                let second = try #require(URL(string: "tinycast-dev-e2e://search?fallbackText=Atlas2"))
+                let first = try #require(URL(string: "bettercast-dev-e2e://search?fallbackText=Atlas1"))
+                let second = try #require(URL(string: "bettercast-dev-e2e://search?fallbackText=Atlas2"))
                 desktop.command("w")
                 try desktop.search().requireGone()
                 let allow = desktop.app.buttons["Run Once"]
@@ -59,7 +59,7 @@ extension DesktopTests {
         @Test(arguments: Launch.palettes)
         func openingACommandAtLaunchThenOpeningItAgainTogglesTheScreen(_ layout: Launch) async throws {
             try await EndToEnd.run(layout) { desktop in
-                let url = try #require(URL(string: "tinycast-dev-e2e://command/calculator-history"))
+                let url = try #require(URL(string: "bettercast-dev-e2e://command/calculator-history"))
                 desktop.app.terminate()
                 try #require(desktop.app.state == .notRunning)
                 desktop.app.open(url)
@@ -77,7 +77,7 @@ extension DesktopTests {
         func outsideInputDefaultsToCancelAndRunOnceDoesNotGrantFutureAccess(_ layout: Launch) async throws {
             try await EndToEnd.run(layout) { desktop in
                 let url = try #require(
-                    URL(string: "tinycast-dev-e2e://command/calculator-history?fallbackText=2%2B2"))
+                    URL(string: "bettercast-dev-e2e://command/calculator-history?fallbackText=2%2B2"))
                 let history = desktop.search("calculatorHistory")
                 let allow = desktop.app.buttons["Run Once"]
                 try await desktop.reopen(url: url)

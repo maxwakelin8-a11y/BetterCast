@@ -26,7 +26,7 @@ extension PlatformSuite {
             let name = "Notes"
             return [
                 Resource(testDescription: "a translated key", value: "Cancel"),
-                Resource(testDescription: "a key the catalog lacks", value: "Tinycast missing key"),
+                Resource(testDescription: "a key the catalog lacks", value: "BetterCast missing key"),
                 Resource(
                     testDescription: "a contextual key", key: "apple-shortcuts-section", value: "Shortcuts"),
                 Resource(

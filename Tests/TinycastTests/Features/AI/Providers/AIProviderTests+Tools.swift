@@ -215,7 +215,7 @@ extension AISuite.AIProviderTests {
         let reachesTheToolLoop = events.contains {
             if case .toolCallRequested = $0 { true } else { false }
         }
-        #expect(!reachesTheToolLoop, "a server tool never reaches Tinycast's own tool loop")
+        #expect(!reachesTheToolLoop, "a server tool never reaches BetterCast's own tool loop")
     }
 
     // MARK: Capabilities
@@ -238,7 +238,7 @@ extension AISuite.AIProviderTests {
         AIModelSelection.codex(model: "gpt", effort: nil), .claude(model: "sonnet", effort: nil)
     ])
     func theCLIRoutesRunTheirOwnTools(_ selection: AIModelSelection) {
-        #expect(selection.runsItsOwnTools, "Tinycast never wraps these in its own loop")
+        #expect(selection.runsItsOwnTools, "BetterCast never wraps these in its own loop")
     }
 
     @Test(arguments: [

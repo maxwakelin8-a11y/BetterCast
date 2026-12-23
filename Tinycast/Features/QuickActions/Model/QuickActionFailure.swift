@@ -12,13 +12,13 @@ enum QuickActionFailure: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .needsAccessibility(let permission):
-            return String(localized: "Allow Tinycast under “\(permission)” in System Settings.")
+            return String(localized: "Allow BetterCast under “\(permission)” in System Settings.")
         case .noTarget:
             return String(localized: "Select text in another app first.")
         case .unreadableApp(let name?):
-            return String(localized: "\(name) doesn't share its text with Tinycast.")
+            return String(localized: "\(name) doesn't share its text with BetterCast.")
         case .unreadableApp(nil):
-            return String(localized: "That app doesn't share its text with Tinycast.")
+            return String(localized: "That app doesn't share its text with BetterCast.")
         case .noSelection:
             return String(localized: "Select some text first.")
         case .tooLong:

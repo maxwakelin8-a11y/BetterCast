@@ -39,7 +39,7 @@ struct PermissionsSettingsView: View {
                             SettingsRowTitle(.permissionsAccessibility, PrivacySettings.current.appControl)
                             Group {
                                 if appControl == .limited {
-                                    Text("Tinycast can control only the apps you choose.")
+                                    Text("BetterCast can control only the apps you choose.")
                                 } else {
                                     Text("Allows pasting and window management.")
                                 }
@@ -199,7 +199,7 @@ struct PermissionsSettingsView: View {
             } header: {
                 SettingsSectionHeader(.permissionsScreenRecording)
             } footer: {
-                Text("macOS may ask you to reopen Tinycast after you allow it.")
+                Text("macOS may ask you to reopen BetterCast after you allow it.")
             }
         }
         .formStyle(.grouped)

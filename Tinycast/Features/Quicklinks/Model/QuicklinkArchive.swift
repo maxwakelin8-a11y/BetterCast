@@ -20,7 +20,7 @@ enum QuicklinkArchive {
 
         var errorDescription: String? {
             switch self {
-            case .unreadable: return String(localized: "This file isn't a Tinycast quicklinks export.")
+            case .unreadable: return String(localized: "This file isn't a BetterCast quicklinks export.")
             case .empty: return String(localized: "This file contains no quicklinks.")
             }
         }

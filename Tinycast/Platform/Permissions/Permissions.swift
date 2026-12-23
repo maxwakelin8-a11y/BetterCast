@@ -64,7 +64,7 @@ enum Permissions {
     }
 
     static var appControlInstructions: String {
-        String(localized: "Allow Tinycast under “\(appControlName)” in System Settings.")
+        String(localized: "Allow BetterCast under “\(appControlName)” in System Settings.")
     }
 
     static func appControlAccess() -> AppControlAccess {

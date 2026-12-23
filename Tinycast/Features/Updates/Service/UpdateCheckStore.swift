@@ -35,7 +35,8 @@ final class UpdateCheckStore {
     @ObservationIgnored private(set) var pump: Task<Void, Never>?
 
     init(
-        channel: ReleaseChannel = ReleaseChannel(bundleID: Bundle.main.bundleIdentifier),
+        channel: ReleaseChannel = UpdateSignature.canVerifyUpdates
+            ? ReleaseChannel(bundleID: Bundle.main.bundleIdentifier) : .development,
         runningVersion: AppVersion? = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String)
             .flatMap(AppVersion.init),
         fileURL: URL = AppPaths.caches().appendingPathComponent("update-check.json"),
@@ -158,7 +159,7 @@ final class UpdateCheckStore {
     private nonisolated static func body() async -> Data? {
         var request = URLRequest(url: endpoint, timeoutInterval: 20)
         // GitHub rejects an API request carrying no User-Agent outright.
-        request.setValue("Tinycast", forHTTPHeaderField: "User-Agent")
+        request.setValue("BetterCast", forHTTPHeaderField: "User-Agent")
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
         guard let (data, response) = try? await session.data(for: request),

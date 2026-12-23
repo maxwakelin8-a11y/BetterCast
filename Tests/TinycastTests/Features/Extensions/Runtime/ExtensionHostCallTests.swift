@@ -240,8 +240,9 @@ extension ExtensionsSuite.Runtime {
 
         @Test func deviceCallsCheckForegroundAndDisclosuresBeforeAccess() {
             let runner = runner(trusted: false)
-            for call: ExtensionWire.HostCall in [.sampleColor, .audioOutputs, .setAudioOutput(uid: "missing")]
-            {
+            for call: ExtensionWire.HostCall in [
+                .sampleColor, .audioOutputs, .setAudioOutput(uid: "missing")
+            ] {
                 guard
                     case .reply(.failure(.foregroundRequired)) = runner.perform(
                         call, from: Self.caller, showsUI: false, permissions: [.audioOutput])
@@ -414,7 +415,7 @@ extension ExtensionsSuite.Runtime {
 
         @Test func qrConversionReadsCurrentBytesAndPreservesItsInput() async throws {
             let root = scratch.url
-            let path = try await ExtensionImageOperations.qrCode("Tinycast ✓", in: root)
+            let path = try await ExtensionImageOperations.qrCode("BetterCast ✓", in: root)
             let file = root.appending(path: path)
             let original = try Data(contentsOf: file)
             let jpeg = try await ExtensionImageOperations.convert(path, in: root, to: .jpeg)
@@ -603,12 +604,14 @@ extension ExtensionsSuite.Runtime {
                 .exportFile(stagedName: "report.txt", name: "report.txt"),
                 .fileOperation(.trash, target: .init(selection: "input")),
                 .fileOperation(.openWith, target: .init(selection: "input")),
-                .openInApplication(bundleID: "com.microsoft.VSCode", target: .file(.init(selection: "input")))
+                .openInApplication(
+                    bundleID: "com.microsoft.VSCode", target: .file(.init(selection: "input")))
             ]
             for call in calls {
                 guard
                     case .reply(.failure(.foregroundRequired)) = runner.perform(
-                        call, from: Self.caller, showsUI: false, permissions: [.fileAccess, .openApplications]
+                        call, from: Self.caller, showsUI: false,
+                        permissions: [.fileAccess, .openApplications]
                     )
                 else { Issue.record("Background request reached a foreground file action"); continue }
                 guard case .reply(.failure(.failure)) = runner.perform(call, from: Self.caller, showsUI: true)
@@ -977,7 +980,9 @@ extension ExtensionsSuite.Runtime {
         @Test func notificationCallsRequireManifestDisclosure() {
             let deadline = ExtensionWire.Deadline(
                 id: UUID(), generation: 1, at: .now + 60, notification: "Done")
-            let calls: [ExtensionWire.HostCall] = [.requestDeadlineNotifications, .scheduleDeadline(deadline)]
+            let calls: [ExtensionWire.HostCall] = [
+                .requestDeadlineNotifications, .scheduleDeadline(deadline)
+            ]
             for call in calls {
                 guard case .failure(.failure)? = reply(to: call, trusted: false) else {
                     Issue.record("Expected a failure for an undeclared notification call")

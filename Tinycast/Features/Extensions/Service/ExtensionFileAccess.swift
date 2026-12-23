@@ -214,7 +214,7 @@ final class ExtensionFileAccess {
         case .open:
             guard NSWorkspace.shared.open(url) else {
                 throw ExtensionWire.HostCallError.failure(
-                    message: "Tinycast couldn't open the selected file.")
+                    message: "BetterCast couldn't open the selected file.")
             }
         case .openWith:
             return try await withSelection {

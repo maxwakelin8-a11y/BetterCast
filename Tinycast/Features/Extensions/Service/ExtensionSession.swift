@@ -130,7 +130,7 @@ final class ExtensionSession {
     #endif
 
     private nonisolated static let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "Extensions")
+        subsystem: Bundle.main.bundleIdentifier ?? "com.maxwakelin.bettercast", category: "Extensions")
 
     init(
         extensionID: String, executable: URL, start: ExtensionWire.Start,

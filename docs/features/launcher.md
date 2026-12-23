@@ -306,7 +306,7 @@ handler through `AppLauncher.open`.
 The shape a query has to have is `QuicklinkDestination.detect` returning `.web`, reused rather than
 re-written so `github.com` and `https://…` mean the same thing here as they do in a quicklink. The
 entry is an ordinary `.command`, so `VisibilityStore` still gates it (Commands off hides the row),
-and its `url` carries the destination instead of the catalog's `tinycast://` placeholder. Nothing
+and its `url` carries the destination instead of the catalog's `bettercast://` placeholder. Nothing
 learns from it and nothing pins it: `LauncherCoordinator.launch` records no visit for a contextual
 row, since a pasted URL is not a term any row should rank under; and ⇧⌘F and ⇧⌘H are both refused,
 because a favorite (or a hidden-item key) the empty query can never resolve is dead state a backup
@@ -616,7 +616,7 @@ Shortcuts. See [apple-shortcuts.md](apple-shortcuts.md).
 
 **Enable Extensions** is local to this Mac and defaults to off.
 Release and public beta show only **Coming Soon** in Settings → Extensions. Settings search
-offers the pane itself. Tinycast Dev keeps the controls, search results and live logs described below.
+offers the pane itself. BetterCast Dev keeps the controls, search results and live logs described below.
 
 `ExtensionCoordinator` scans bundles off the main thread when extensions turn on, the launcher opens
 or the Extensions pane opens. It builds one `AppEntry.Kind.extensionCommand` row per command

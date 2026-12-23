@@ -55,7 +55,7 @@ extension PlatformSuite {
         // MARK: Launched executable
 
         private func executable() throws -> URL {
-            let url = scratch.url.appending(path: "Tinycast")
+            let url = scratch.url.appending(path: "BetterCast")
             try Data("first build".utf8).write(to: url)
             return url
         }

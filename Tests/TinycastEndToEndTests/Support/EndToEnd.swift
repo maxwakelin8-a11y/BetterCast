@@ -21,7 +21,7 @@ enum Launch: String, Sendable {
 }
 
 enum EndToEnd {
-    static let bundleID = "com.abueammar.tinycast.dev.e2e"
+    static let bundleID = "com.maxwakelin.bettercast.dev.e2e"
     static let testCommandEscape = ProcessInfo.processInfo.environment["TINYCAST_TEST_COMMAND_ESCAPE"] == "1"
     static let testClipboard = ProcessInfo.processInfo.environment["TINYCAST_TEST_CLIPBOARD"] == "1"
     static let helloPath = ProcessInfo.processInfo.environment["TINYCAST_TEST_HELLO_BUNDLE"]

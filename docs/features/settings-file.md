@@ -1,7 +1,7 @@
 # Settings file
 
 An opt-in mirror of Tinycast's preferences, the launcher's items and all of window management in
-`~/.config/tinycast/settings.json`, switched on in **Settings → Backup → Settings File**. `UserDefaults`
+`~/.config/bettercast/settings.json`, switched on in **Settings → Backup → Settings File**. `UserDefaults`
 stays the store; the file follows it, and an edit made to the file applies at once. The machinery lives
 in `Features/Settings/` (`Model/`, `Service/`, `SettingsFileSchema.swift`), the launcher's part in
 `Features/Launcher/`, and window management's in `Features/WindowManagement/`.
@@ -52,9 +52,9 @@ city locally in Settings.
 ```
 
 The other identifiers are `flightTracker`, `notes`, `aiUsage`, `chatSessions`, `nowPlaying`, `network`, `memory` and
-`cpu`. Tinycast Dev also accepts `extension-command:<extension-id>/<command-name>` for a view
+`cpu`. BetterCast Dev also accepts `extension-command:<extension-id>/<command-name>` for a view
 command that offers a widget. For example, use `extension-command:hello/browse-tasks` for
-[Hello’s sample list](widgets.md#extension-lists-in-tinycast-dev). The layout cannot enable
+[Hello’s sample list](widgets.md#extension-lists-in-bettercast-dev). The layout cannot enable
 Extensions. Invalid or incomplete arrangements leave the existing layout intact.
 
 `appearance.widgetFlight` holds a flight number such as `"BA282"`. Use `null` to clear it.
@@ -87,8 +87,8 @@ value. `[]` removes every shortcut, and omitting the key leaves the current sele
 
 ## Location
 
-`~/.config/tinycast/settings.json` on stable; another channel suffixes the folder, so Dev uses
-`tinycast-dev` and a fork its bundle ID. `$XDG_CONFIG_HOME` is not read, because an app opened from
+`~/.config/bettercast/settings.json` on stable; another channel suffixes the folder, so Dev uses
+`bettercast-dev` and a fork its bundle ID. `$XDG_CONFIG_HOME` is not read, because an app opened from
 Finder never sees the shell's environment. A symlink is followed and kept: the write lands in its
 target, so a file linked from a dotfiles repository stays linked.
 

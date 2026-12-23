@@ -17,7 +17,7 @@ extension DesktopTests {
                 desktop.key(.return)
                 try filter.requireText("zzzzzzzzzz")
                 let menu = desktop.app.buttons["palette.menu"]
-                let about = desktop.button(startingWith: "About Tinycast")
+                let about = desktop.button(startingWith: "About BetterCast")
                 try menu.clickWhenReady()
                 try filter.requireGone()
                 try about.requireGone()
@@ -279,7 +279,7 @@ extension DesktopTests {
 
         @Test(
             .enabled(
-                if: EndToEnd.testCommandEscape, "Command-Escape needs Accessibility for Tinycast Dev E2E."),
+                if: EndToEnd.testCommandEscape, "Command-Escape needs Accessibility for BetterCast Dev E2E."),
             arguments: Launch.palettes)
         func commandEscapePopsToEmptySearchWithoutClosingThePalette(_ layout: Launch) async throws {
             try await EndToEnd.run(layout) { desktop in

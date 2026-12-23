@@ -26,7 +26,7 @@ extension DesktopTests {
         @Test(arguments: Launch.palettes)
         func turningOffEmojiClosesThePickerAndSurvivesRelaunch(_ layout: Launch) async throws {
             try await EndToEnd.run(layout, preferences: ["settingsFileEnabled": "YES"]) { desktop in
-                let file = desktop.home.appending(path: ".config/tinycast-dev.e2e/settings.json")
+                let file = desktop.home.appending(path: ".config/bettercast-dev.e2e/settings.json")
                 let name = "Search Emoji & Symbols"
                 try desktop.launch(name)
                 try desktop.search("emoji").requireText("")

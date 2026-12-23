@@ -31,7 +31,7 @@ struct WidgetStatus: Sendable {
 
     static let calendarOff = disabled(String(localized: "Calendar is off"))
     static let notesOff = disabled(String(localized: "Notes is off"))
-    static let aiOff = disabled(String(localized: "Tinycast AI is off"))
+    static let aiOff = disabled(String(localized: "BetterCast AI is off"))
 
     private static func disabled(_ title: String) -> Self {
         Self(title: title, detail: String(localized: "Turn it on in Settings"))
@@ -43,7 +43,7 @@ struct WidgetStatus: Sendable {
 
     static let noNotes = Self(
         title: String(localized: "No notes yet"),
-        detail: String(localized: "Create your first Tinycast Note"))
+        detail: String(localized: "Create your first BetterCast Note"))
 
     static let noChats = Self(
         title: String(localized: "No chats yet"),

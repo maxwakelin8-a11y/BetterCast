@@ -17,7 +17,7 @@ final class ExtensionDeadlineScheduler {
     private typealias Entries = [String: [UUID: Entry]]
 
     private nonisolated static let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "Extensions")
+        subsystem: Bundle.main.bundleIdentifier ?? "com.maxwakelin.bettercast", category: "Extensions")
 
     private let fileURL: URL
     private let now: () -> Date

@@ -11,7 +11,7 @@ struct AvailableRelease: Codable, Hashable, Sendable {
 
 /// Nothing throws: an unusable body means nothing to install, and the pump retries.
 enum ReleaseFeed {
-    static let repository = "abue-ammar/tinycast"
+    static let repository = "maxwakelin8-a11y/BetterCast"
 
     /// The newest release this channel accepts, ignoring drafts and anything without a usable zip.
     static func newest(from data: Data, channel: ReleaseChannel) -> AvailableRelease? {
@@ -34,7 +34,7 @@ enum ReleaseFeed {
             // A tag disagreeing with the prerelease flag is a mis-published release, not an update.
             version.isPrerelease == entry.prerelease
         else { return nil }
-        let archive = "Tinycast-\(version).zip"
+        let archive = "BetterCast-\(version).zip"
         guard let asset = entry.assets.first(where: { $0.name == archive }) else { return nil }
         return AvailableRelease(
             version: version,

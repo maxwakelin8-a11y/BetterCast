@@ -28,7 +28,7 @@ final class ExtensionPowerScheduler {
     }
 
     private static let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "Extensions")
+        subsystem: Bundle.main.bundleIdentifier ?? "com.maxwakelin.bettercast", category: "Extensions")
     private static let maximumAssertions = 64
 
     private let fileURL: URL

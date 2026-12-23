@@ -19,7 +19,7 @@ enum AppDisplayName {
 
 extension Bundle {
     var appDisplayName: String {
-        infoName("CFBundleDisplayName") ?? infoName("CFBundleName") ?? "Tinycast"
+        infoName("CFBundleDisplayName") ?? infoName("CFBundleName") ?? "BetterCast"
     }
 
     /// Localized: `object(forInfoDictionaryKey:)` consults `InfoPlist.strings`.

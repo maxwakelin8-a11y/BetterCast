@@ -7,7 +7,7 @@ import os
 @MainActor
 enum ExtensionPowerSystem {
     private static let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "com.abueammar.tinycast", category: "Extensions")
+        subsystem: Bundle.main.bundleIdentifier ?? "com.maxwakelin.bettercast", category: "Extensions")
 
     static func onACPower() -> Bool {
         guard let info = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
@@ -59,7 +59,7 @@ enum ExtensionPowerSystem {
         var assertion: IOPMAssertionID = 0
         let result = IOPMAssertionCreateWithName(
             type as CFString, IOPMAssertionLevel(kIOPMAssertionLevelOn),
-            "Tinycast extension: \(extensionID)" as CFString, &assertion)
+            "BetterCast extension: \(extensionID)" as CFString, &assertion)
         guard result == kIOReturnSuccess else {
             logger.error("Failed to acquire \(type, privacy: .public): \(result)")
             return nil

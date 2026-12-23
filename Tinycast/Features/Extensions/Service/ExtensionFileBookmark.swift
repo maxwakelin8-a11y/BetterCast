@@ -83,7 +83,7 @@ nonisolated struct ExtensionFileBookmark: Codable, Equatable, Sendable {
         case EACCES, EPERM: .fileAccessDenied
         case EEXIST: .destinationExists
         case ENOENT, ENOTDIR, ENXIO, ELOOP: .fileUnavailable
-        default: .failure(message: "Tinycast couldn't access the file.")
+        default: .failure(message: "BetterCast couldn't access the file.")
         }
     }
 }

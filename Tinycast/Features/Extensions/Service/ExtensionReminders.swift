@@ -64,7 +64,7 @@ nonisolated enum ExtensionReminders {
             return reminders
         }
         try Task.checkCancellation()
-        throw ExtensionWire.HostCallError.failure(message: "Tinycast could not read this reminder list.")
+        throw ExtensionWire.HostCallError.failure(message: "BetterCast could not read this reminder list.")
     }
 
     @concurrent static func create(

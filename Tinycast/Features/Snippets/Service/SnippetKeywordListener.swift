@@ -274,7 +274,7 @@ final class SnippetKeywordListener: HealthCheckable {
         guard tapController.install(listener: self) else {
             if !loggedTapFailure {
                 if logsTapFailures {
-                    NSLog("Tinycast: Failed to create snippet keyword event tap")
+                    NSLog("BetterCast: Failed to create snippet keyword event tap")
                 }
                 loggedTapFailure = true
             }

@@ -50,7 +50,7 @@ struct FlightSettings: View {
             if invalid {
                 Text("Enter a flight number, such as BA282.").foregroundStyle(Theme.Colors.destructive)
             } else {
-                Text("Tinycast sends the flight number to tinycast.dev when the widget is visible.")
+                Text("BetterCast sends the flight number to tinycast.dev when the widget is visible.")
             }
         }
         .task(id: draft) {

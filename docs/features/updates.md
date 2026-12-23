@@ -26,7 +26,7 @@ uninstall` and `brew list` keep working unchanged.
   checked: it resolves the ticket through `syspolicyd` or the network, so an offline Mac would
   refuse a bundle the signature already proves is ours.
 - **A build only ever updates within its own channel.** The channels are separate bundle ids installed
-  side by side; crossing would mean installing a different app. `com.abueammar.tinycast.dev` never updates
+  side by side; crossing would mean installing a different app. `com.maxwakelin.bettercast.dev` never updates
   at all, and does not advertise the command.
 - **Nothing is installed unless every check passes.** Bundle id, version and signature are all checked
   on the expanded copy, and the running app survives any failure untouched.
@@ -73,13 +73,18 @@ the header row.
 
 ## Channel and version
 
-`ReleaseChannel` is derived from the bundle id, and nothing else:
+BetterCast carries no release key yet, so every build counts as `.development` and never asks GitHub.
+To publish updates, add a public key as `TinycastUpdatePublicKey` in `Info.plist`, sign each zip with
+`Scripts/sign-update.swift` and release it on `ReleaseFeed.repository`. Tinycast's own releases are
+never offered.
 
-| Bundle id                     | Channel        | Takes       |
-| ----------------------------- | -------------- | ----------- |
-| `com.abueammar.tinycast`      | `.stable`      | releases    |
-| `com.abueammar.tinycast.beta` | `.beta`        | prereleases |
-| anything else                 | `.development` | nothing     |
+With a key, `ReleaseChannel` is derived from the bundle id, and nothing else:
+
+| Bundle id                        | Channel        | Takes       |
+| -------------------------------- | -------------- | ----------- |
+| `com.maxwakelin.bettercast`      | `.stable`      | releases    |
+| `com.maxwakelin.bettercast.beta` | `.beta`        | prereleases |
+| anything else                    | `.development` | nothing     |
 
 `AppVersion` parses `MAJOR.MINOR.PATCH` and `MAJOR.MINOR.PATCH-beta.N` with semver precedence: a
 prerelease sorts below the release it leads to, and `beta.10` above `beta.9`. Everything else parses
@@ -130,7 +135,7 @@ One route, whatever the install came from:
 1. Stream the zip into `~/Library/Caches/<bundle-id>/Updates/`, with real byte progress and a Cancel
    that actually aborts the transfer, then fetch its `.sig` and check it against the release key.
 2. `ditto -x -k` it into a staging folder, and take whatever `.app` lands there; the bundle is named
-   for its channel, so it is `Tinycast Beta.app` on beta.
+   for its channel, so it is `BetterCast Beta.app` on beta.
 3. Check quarantine natively; clear it if somehow present, and refuse the update if it survives.
 4. Verify the bundle id, the version, and that the code signature is valid and proves the bundle is
    ours (through the release key, or through the running copy's own designated requirement), and

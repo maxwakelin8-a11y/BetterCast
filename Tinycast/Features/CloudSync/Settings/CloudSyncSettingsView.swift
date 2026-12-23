@@ -81,7 +81,7 @@ struct CloudSyncSettingsView: View {
                         Button("Delete…", role: .destructive) { confirmingDelete = true }
                     } label: {
                         SettingsRowTitle(.iCloudSyncData, "Delete iCloud Data")
-                        Text("Removes everything Tinycast stored in iCloud. Each Mac keeps its own data.")
+                        Text("Removes everything BetterCast stored in iCloud. Each Mac keeps its own data.")
                     }
                 } header: {
                     SettingsSectionHeader(.iCloudSyncData)
@@ -127,7 +127,7 @@ struct CloudSyncSettingsView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(
-                "This deletes Tinycast's data and Macs from iCloud and turns off sync. Data on each Mac stays."
+                "This deletes BetterCast's data and Macs from iCloud and turns off sync. Data on each Mac stays."
             )
         }
     }

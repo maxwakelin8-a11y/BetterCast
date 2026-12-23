@@ -27,7 +27,7 @@ extension DictationSuite {
         }
 
         @Test(arguments: [
-            ("Tinycast", "Use", "again", " Tinycast "), ("world", "Hello.", "", " world"),
+            ("BetterCast", "Use", "again", " BetterCast "), ("world", "Hello.", "", " world"),
             ("hello", "", "", "hello"), ("World.", "Hello ", ")", "World.")
         ])
         func withoutAdaptingCapitalizationOnlySpacingChanges(
