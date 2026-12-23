@@ -5,6 +5,9 @@ import Foundation
 @Observable
 final class HotKeyManager {
     var onTogglePalette: (() -> Void)?
+    var onDictationArmed: (() -> Void)?
+    /// A quick tap of the hold key, and whether it is the second of two; true uses it up.
+    var onDictationTapped: ((Bool) -> Bool)?
     var onDictationPressed: (() -> Void)?
     var onDictationReleased: (() -> Void)?
     var onDictationCancelled: (() -> Void)?
@@ -145,6 +148,14 @@ final class HotKeyManager {
         modifierTapMonitor.onTrigger = { [weak self] binding in
             guard let self, let action = modifierTaps[binding] else { return }
             perform(action)
+        }
+        modifierTapMonitor.onHoldArmed = { [weak self] in
+            guard let self, allowsAction?(.dictation) ?? true else { return }
+            onDictationArmed?()
+        }
+        modifierTapMonitor.onHoldTapped = { [weak self] isDouble in
+            guard let self, allowsAction?(.dictation) ?? true else { return false }
+            return onDictationTapped?(isDouble) ?? false
         }
         modifierTapMonitor.onHoldPressed = { [weak self] in self?.perform(.dictation) }
         modifierTapMonitor.onHoldReleased = { [weak self] in self?.onDictationReleased?() }

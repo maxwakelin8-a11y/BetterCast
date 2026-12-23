@@ -161,11 +161,14 @@ It shares the double-tap's listen-only monitor, permission warning, lifecycle an
 recording. macOS may perform its own Globe action too; set “Press fn/Globe key to” to “Do Nothing” in
 Keyboard settings if it conflicts. Globe+key chords use Carbon registration, like other combos.
 
-Dictation's hold-to-talk mode reserves its single physical modifier across both tap gestures. It
-starts after 250 ms held alone, so ordinary modifier+key chords do not briefly start recording. Another
-key, modifier or mouse click cancels a pending or active hold; Return and Escape belong to the dictation
-panel while listening. Release finishes the recording. Pausing, rebinding, disabling Dictation,
-session changes and tap teardown cancel any hold. Double-tap bindings require toggle mode.
+Dictation's hold-to-talk mode reserves its single physical modifier across both tap gestures.
+`ModifierTapMonitor` reports the press at once as **armed**, so the microphone can open early, and as
+**pressed** after 250 ms held alone, so ordinary modifier+key chords never start a dictation. A quicker
+release is a **tap**, reported with whether it completes a double tap; Dictation uses that to record
+hands-free and to finish. Within the first second of a hold another key still cancels it, since that is
+a slow chord. After that only the release ends it: clicks, Shift, Return and Escape never cancel, because
+people click, draw and answer the panel while they talk. A tap macOS disables finishes the hold instead of
+losing it. Pausing, rebinding, disabling Dictation and session changes cancel any hold.
 
 ## Double-tap modifiers
 

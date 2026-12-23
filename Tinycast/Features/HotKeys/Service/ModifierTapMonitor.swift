@@ -58,6 +58,10 @@ final class ModifierTapMonitor: HealthCheckable {
 
     /// Fired on the tap's final release, so the key is up by the time the action runs.
     @ObservationIgnored var onTrigger: ((HotKeyBinding) -> Void)?
+    /// The hold key went down, which may still turn out to be a tap or a chord.
+    @ObservationIgnored var onHoldArmed: (() -> Void)?
+    /// A press too short to hold; the argument says it completes a double tap, true uses it up.
+    @ObservationIgnored var onHoldTapped: ((Bool) -> Bool)?
     @ObservationIgnored var onHoldPressed: (() -> Void)?
     @ObservationIgnored var onHoldReleased: (() -> Void)?
     @ObservationIgnored var onHoldCancelled: (() -> Void)?
@@ -71,6 +75,7 @@ final class ModifierTapMonitor: HealthCheckable {
     }
 
     private let installer: Installer
+    private let wait: @MainActor (Duration) async throws -> Void
     private var bound: Set<HotKeyBinding> = []
     @ObservationIgnored private var doubleTapDetector = DoubleTapDetector()
     @ObservationIgnored private var modifierDetector = ModifierKeyDetector()
@@ -79,7 +84,10 @@ final class ModifierTapMonitor: HealthCheckable {
     @ObservationIgnored private var pendingBinding: HotKeyBinding?
     private var globeDown = false
     private var holdKey: ModifierKey?
-    private var holding = false
+    /// When the current hold was confirmed, on the system uptime clock.
+    private var holdingSince: TimeInterval?
+    /// How long after confirmation a key still reads as a shortcut rather than as typing.
+    static let chordWindow: TimeInterval = 1
     @ObservationIgnored private var tapPort: CFMachPort?
     @ObservationIgnored private var runLoopSource: CFRunLoopSource?
     @ObservationIgnored private var sessionTokens: [NotificationToken] = []
@@ -88,8 +96,12 @@ final class ModifierTapMonitor: HealthCheckable {
 
     @ObservationIgnored weak var healthTicker: HealthTicker?
 
-    init(installer: Installer = .session) {
+    init(
+        installer: Installer = .session,
+        wait: @escaping @MainActor (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    ) {
         self.installer = installer
+        self.wait = wait
     }
 
     // The tap holds an unretained `self`, so it must not outlive it.
@@ -118,27 +130,36 @@ final class ModifierTapMonitor: HealthCheckable {
 
     // MARK: - Detection
 
-    fileprivate func process(isFlagsChanged: Bool, flagsRaw: UInt64, keyCode: Int) {
+    // `systemUptime` is monotonic, so a wall-clock adjustment can't turn a tap into a hold.
+    func process(
+        isFlagsChanged: Bool, flagsRaw: UInt64, keyCode: Int,
+        at now: TimeInterval = ProcessInfo.processInfo.systemUptime
+    ) {
         guard !isPaused else { return }
-        // `systemUptime` is monotonic, so a wall-clock adjustment can't turn a tap into a hold.
-        let now = ProcessInfo.processInfo.systemUptime
         let input: DoubleTapDetector.Input
         if isFlagsChanged {
             let flags = CGEventFlags(rawValue: flagsRaw)
             let modifiers = Self.modifiers(in: flags)
             if keyCode == kVK_Function { globeDown = flags.contains(.maskSecondaryFn) }
             let keys = ModifierKey.held(in: flagsRaw, globeDown: globeDown)
+            if holdingSince != nil {
+                _ = modifierDetector.handle(keys, at: now)
+                doubleTapDetector.reset()
+                if holdKey.map(keys.contains) != true { finishHold() }
+                return
+            }
             if let event = modifierDetector.handle(keys, at: now) {
-                handleModifier(event)
+                handleModifier(event, at: now)
             }
             input = .modifiers(modifiers, hasOtherModifiers: Self.hasOtherModifiers(in: flags))
         } else {
-            // Return and Escape belong to the dictation panel while a hold is active.
-            if holding,
-                keyCode == kVK_Return || keyCode == kVK_ANSI_KeypadEnter
-                    || keyCode == kVK_Escape
-            {
-                return
+            // Globe is no click modifier, so a click meanwhile only places the cursor.
+            if pendingHold != nil, holdKey == .globe, keyCode < 0 { return }
+            if let holdingSince {
+                // Return and Escape belong to the dictation panel while a hold is active.
+                let endsDictation = [kVK_Return, kVK_ANSI_KeypadEnter, kVK_Escape].contains(keyCode)
+                let isClick = keyCode < 0
+                guard !endsDictation, !isClick, now - holdingSince < Self.chordWindow else { return }
             }
             modifierDetector.cancel()
             cancelPendingSingle()
@@ -152,15 +173,16 @@ final class ModifierTapMonitor: HealthCheckable {
         onTrigger?(.doubleTap(modifier))
     }
 
-    private func handleModifier(_ event: ModifierKeyDetector.Event) {
+    private func handleModifier(_ event: ModifierKeyDetector.Event, at now: TimeInterval) {
         switch event {
         case .pressed(let key):
             if let holdKey, key == holdKey {
+                onHoldArmed?()
                 pendingHold = Task { [weak self] in
-                    try? await Task.sleep(for: .seconds(DoubleTapDetector.maxHold))
+                    try? await self?.wait(.seconds(DoubleTapDetector.maxHold))
                     guard !Task.isCancelled, let self else { return }
                     pendingHold = nil
-                    holding = true
+                    holdingSince = now + DoubleTapDetector.maxHold
                     onHoldPressed?()
                 }
             } else if key.singleBinding != pendingBinding {
@@ -168,11 +190,13 @@ final class ModifierTapMonitor: HealthCheckable {
             }
         case .released(let key, let doubleTap, let held):
             if key == holdKey {
-                pendingHold?.cancel()
-                pendingHold = nil
-                if holding {
-                    holding = false
-                    onHoldReleased?()
+                guard let pendingHold else { return }
+                pendingHold.cancel()
+                self.pendingHold = nil
+                if held {
+                    onHoldCancelled?()
+                } else if onHoldTapped?(doubleTap) == true {
+                    modifierDetector.cancel()
                 }
                 return
             }
@@ -211,11 +235,18 @@ final class ModifierTapMonitor: HealthCheckable {
         pendingBinding = nil
     }
 
+    private func finishHold() {
+        guard holdingSince != nil else { return }
+        holdingSince = nil
+        modifierDetector.cancel()
+        onHoldReleased?()
+    }
+
     private func cancelHold() {
+        guard pendingHold != nil || holdingSince != nil else { return }
         pendingHold?.cancel()
         pendingHold = nil
-        guard holding else { return }
-        holding = false
+        holdingSince = nil
         onHoldCancelled?()
     }
 
@@ -324,7 +355,9 @@ final class ModifierTapMonitor: HealthCheckable {
     }
 
     /// Called when the system disables the tap; any half-tracked press is stale by then.
-    fileprivate func tapWasDisabled() {
+    func tapWasDisabled() {
+        // The release may have been missed with it, so end the hold and keep what was said.
+        finishHold()
         resetDetectors()
         if let tapPort { installer.enable(tapPort, true) }
     }
