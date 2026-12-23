@@ -110,6 +110,7 @@ final class AppCore {
         settings: settings, hotKeys: hotKeys, models: dictationModels, injector: textInjector,
         audioDucker: dictationAudioDucker, library: dictationLibrary, history: dictationHistory,
         rewriter: dictationRewriter,
+        sketcher: DictationSketcher(showMessage: { [unowned self] in self.showMessage($0, tone: $1) }),
         clipboardContext: { [unowned self] in self.clipboardText(copiedSince: $0) },
         confirmEnable: { [unowned self] in
             await self.confirm(

@@ -389,6 +389,8 @@ enum SettingsSearchCatalog {
         .init(.dictationDictation, "Enable Dictation"),
         .init(.dictationCommands, "Shortcut behavior"),
         .init(.dictationCommands, "Shortcut"),
+        .init(.dictationCommands, "Draw while dictating", keywords: ["screenshot", "circle", "sketch"]),
+        .init(.dictationCommands, "Draw on Screen shortcut", keywords: ["screenshot", "shift"]),
         .init(.dictationCommands, "Ask before discarding", keywords: ["cancel", "escape", "confirm"]),
         .init(group: .dictationModes, "Modes", keywords: ["profile", "preset", "prompt", "rewrite"]),
         .init(.dictationModes, "Switch modes by app", keywords: ["website", "automatic", "activate"]),
@@ -694,7 +696,10 @@ enum SettingsSearchCatalog {
             keywords: ["events", "privacy", "grant", "eventkit"]),
         .init(
             .permissionsMicrophone, "Microphone",
-            keywords: ["dictation", "recording", "privacy", "grant"])
+            keywords: ["dictation", "recording", "privacy", "grant"]),
+        .init(
+            .permissionsScreenRecording, "Screen Recording",
+            keywords: ["draw", "screenshot", "capture", "privacy", "grant"])
     ]
 
     private static let iCloudSync: [SettingsSearchEntry] = [

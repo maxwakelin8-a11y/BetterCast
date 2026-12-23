@@ -47,7 +47,7 @@ enum DeepLinkConsentPolicy {
         case .fixGrammar, .rewrite, .translate, .summarize, .pasteSequentially, .openCamera,
             .joinNextMeeting, .copyMeetingLink, .openInCalendar, .captureWindowLayout, .openInBrowser,
             .runShellCommand, .switchToPreviousRoom, .tidyCurrentRoom, .quit,
-            .dictate, .sendDictation, .cancelDictation, .transcribeFile:
+            .dictate, .sendDictation, .cancelDictation, .transcribeFile, .drawOnScreen:
             true
         case .quickAI, .aiChat, .calculatorHistory, .clipboardHistory, .searchEmoji, .searchFiles,
             .searchMenuItems, .switchWindows, .switchWindowsBackwards, .createCustomCommand,

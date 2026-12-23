@@ -16,6 +16,16 @@ final class DictationProcessor {
         var fallback: String?
         /// The model couldn't be used at all, as opposed to answering badly.
         var rewriteError: String?
+
+        fileprivate mutating func add(_ part: Outcome) {
+            text += (text.isEmpty || part.text.isEmpty ? "" : " ") + part.text
+            prompt = [prompt, part.prompt].compactMap(\.self).joined(separator: "\n\n———\n\n")
+            if prompt?.isEmpty == true { prompt = nil }
+            if let time = part.rewriteTime { rewriteTime = (rewriteTime ?? 0) + time }
+            languageModel = languageModel ?? part.languageModel
+            fallback = fallback ?? part.fallback
+            rewriteError = rewriteError ?? part.rewriteError
+        }
     }
 
     /// Past this, a rewrite that keeps the wording works in parts so nothing gets summarised.
@@ -133,9 +143,38 @@ final class DictationProcessor {
         return outcome
     }
 
+    /// Where the wording stays, drawings keep their place in it; otherwise they follow the text.
+    func finish(
+        _ pieces: [DictationPiece], profile: DictationProfile, context: DictationContext,
+        library: DictationLibrary
+    ) async -> (outcome: Outcome, pieces: [DictationPiece]) {
+        let edits = profile.preset == .assistant && context.selection?.isBlank == false
+        let texts = pieces.compactMap(\.text)
+        guard texts.count > 1, profile.keepsWording, !edits else {
+            guard !texts.isEmpty else { return (Outcome(text: ""), pieces) }
+            let outcome = await finish(
+                texts.joined(separator: " "), profile: profile, context: context, library: library)
+            if texts.count == 1 {
+                return (outcome, pieces.map { $0.text == nil ? $0 : .text(outcome.text) })
+            }
+            return (outcome, [.text(outcome.text)] + pieces.filter { $0.image != nil })
+        }
+        var whole = Outcome(text: "")
+        var written: [DictationPiece] = []
+        for piece in pieces {
+            guard let text = piece.text else {
+                written.append(piece)
+                continue
+            }
+            let part = await finish(text, profile: profile, context: context, library: library)
+            written.append(.text(part.text))
+            whole.add(part)
+        }
+        return (whole, written)
+    }
+
     private static func parts(of text: String, profile: DictationProfile, edits: Bool) -> [String] {
-        let keepsWording = profile.preset == .message || profile.preset == .assistant
-        guard keepsWording, !edits else { return [text] }
+        guard profile.keepsWording, !edits else { return [text] }
         let words = text.split(whereSeparator: \.isWhitespace).count
         guard words > wordsPerPart else { return [text] }
         var parts: [String] = []

@@ -9,6 +9,7 @@ struct PermissionsSettingsView: View {
     @State private var fullDiskAccess = Permissions.hasFullDiskAccess()
     @State private var calendarAccess = Permissions.calendarAccess()
     @State private var microphoneAccess = Permissions.microphoneAccess()
+    @State private var recordsScreen = Permissions.hasScreenRecording()
     private let refreshTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -164,6 +165,42 @@ struct PermissionsSettingsView: View {
             } header: {
                 SettingsSectionHeader(.permissionsMicrophone)
             }
+
+            Section {
+                LabeledContent {
+                    HStack(spacing: Theme.Spacing.lg) {
+                        HStack(spacing: Theme.Spacing.xs) {
+                            Image(
+                                systemName: recordsScreen
+                                    ? "checkmark.circle.fill" : "exclamationmark.triangle.fill"
+                            )
+                            .accessibilityHidden(true)
+                            Text(recordsScreen ? "Granted" : "Not granted")
+                        }
+                        .foregroundStyle(recordsScreen ? Color.green : .orange)
+                        Button("Open…") {
+                            // Settings lists the app only once it has asked.
+                            if !recordsScreen { Permissions.requestScreenRecording() }
+                            Permissions.openScreenRecordingSettings()
+                        }
+                        .help("Opens Privacy & Security › Screen & System Audio Recording.")
+                    }
+                } label: {
+                    HStack(spacing: Theme.Spacing.lg) {
+                        SettingsSymbolTile(
+                            symbol: "scribble.variable", tint: SettingsTab.dictation.tint, scale: .feature)
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                            SettingsRowTitle(.permissionsScreenRecording, "Screen Recording")
+                            Text("Allows adding what you draw on screen to a dictation.")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } header: {
+                SettingsSectionHeader(.permissionsScreenRecording)
+            } footer: {
+                Text("macOS may ask you to reopen Tinycast after you allow it.")
+            }
         }
         .formStyle(.grouped)
         .settingsScrollTarget(.permissions)
@@ -209,5 +246,7 @@ struct PermissionsSettingsView: View {
         if calendar != calendarAccess { calendarAccess = calendar }
         let microphone = Permissions.microphoneAccess()
         if microphone != microphoneAccess { microphoneAccess = microphone }
+        let screen = Permissions.hasScreenRecording()
+        if screen != recordsScreen { recordsScreen = screen }
     }
 }

@@ -96,6 +96,14 @@ struct DictationProfile: Codable, Equatable, Identifiable, Sendable {
     }
 
     /// Light polish is all rules, so it stays instant and can never change a word.
+    /// Its text comes out sentence for sentence, however tidied, rather than written anew.
+    var keepsWording: Bool {
+        switch preset {
+        case .voiceToText, .message, .assistant: true
+        case .mail, .note, .custom: false
+        }
+    }
+
     var rewrites: Bool {
         switch preset {
         case .voiceToText: false

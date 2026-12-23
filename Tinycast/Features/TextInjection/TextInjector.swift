@@ -338,6 +338,43 @@ final class TextInjector {
         }
     }
 
+    /// Pastes a picture into another app, which gives no sign of whether it took it.
+    func deliver(
+        png: Data,
+        target: InjectionTarget?,
+        submits: Bool = false,
+        isValid: @escaping @MainActor () -> Bool = { true },
+        onDelivered: @escaping @MainActor () -> Void = {},
+        onFailed: @escaping @MainActor () -> Void = {}
+    ) {
+        guard let targetApp = target?.externalApp, prepareInteractiveExpansion(target: target) else {
+            onFailed()
+            return
+        }
+        deliveryQueue.enqueue(isAutomatic: false) { [weak self] in
+            guard let self else { return }
+            let completion = DeliveryCompletion(onDelivered: onDelivered, onFailed: onFailed)
+            defer { completion.settle() }
+            guard isValid(), finishPendingPasteboardOwnership(),
+                await activateAndWaitForTarget(targetApp, automaticGeneration: nil),
+                let lease = beginTemporaryPasteboardLease(.png, data: png)
+            else { return }
+            activePasteboardLease = lease
+            defer { finish(lease) }
+            guard await wait(for: .milliseconds(80)), lease.isOwned,
+                deliveryIsAllowed(automaticGeneration: nil, targetApp: targetApp),
+                Paster.postCommandV(toPid: targetApp.processIdentifier),
+                await wait(for: Self.pictureReadTime)
+            else { return }
+            if submits { await submit(in: targetApp, after: Self.pictureUploadTime) }
+            completion.confirm()
+        }
+    }
+
+    /// How long an app gets to read a picture before the pasteboard is handed back.
+    private static let pictureReadTime = Duration.milliseconds(600)
+    private static let pictureUploadTime = Duration.milliseconds(900)
+
     /// Needs no grant, activation or pasteboard, but the keyword still converges on Rule 2.
     private func deliverInProcess(
         _ injected: InjectedText,
@@ -447,7 +484,11 @@ final class TextInjector {
 
     /// A chat's own editor needs a moment to take the text in before Return can send it.
     private func submit(_ injected: InjectedText, in targetApp: NSRunningApplication) async {
-        guard injected.submits, await wait(for: .milliseconds(120)),
+        if injected.submits { await submit(in: targetApp, after: .milliseconds(120)) }
+    }
+
+    private func submit(in targetApp: NSRunningApplication, after delay: Duration) async {
+        guard await wait(for: delay),
             deliveryIsAllowed(automaticGeneration: nil, targetApp: targetApp)
         else { return }
         _ = postKey(code: CGKeyCode(kVK_Return), targetApp: targetApp)
@@ -569,9 +610,16 @@ final class TextInjector {
     }
 
     private func beginTemporaryPasteboardLease(_ text: String) -> TemporaryPasteboardLease? {
+        beginTemporaryPasteboardLease(.string, data: Data(text.utf8))
+    }
+
+    private func beginTemporaryPasteboardLease(
+        _ type: NSPasteboard.PasteboardType, data: Data
+    ) -> TemporaryPasteboardLease? {
         clipboardManager.prepareForTinycastPasteboardMutation()
         return TemporaryPasteboardLease.begin(
-            text: text,
+            type: type,
+            data: data,
             pasteboard: NSPasteboard.general
         ) { [clipboardManager] changeCount in
             clipboardManager.synchronizeAfterTinycastPasteboardMutation(
@@ -1074,8 +1122,17 @@ final class TemporaryPasteboardLease {
         pasteboard: any PasteboardAccess,
         onMutation: (Int) -> Void = { _ in }
     ) -> TemporaryPasteboardLease? {
+        begin(type: .string, data: Data(text.utf8), pasteboard: pasteboard, onMutation: onMutation)
+    }
+
+    static func begin(
+        type: NSPasteboard.PasteboardType,
+        data: Data,
+        pasteboard: any PasteboardAccess,
+        onMutation: (Int) -> Void = { _ in }
+    ) -> TemporaryPasteboardLease? {
         guard let snapshot = PasteboardSnapshot(pasteboard: pasteboard),
-            let temporaryItem = PasteboardSnapshot.temporaryItem(carrying: text),
+            let temporaryItem = PasteboardSnapshot.temporaryItem(carrying: data, as: type),
             let originalItems = snapshot.pasteboardItems(),
             pasteboard.changeCount == snapshot.changeCount
         else { return nil }
@@ -1136,9 +1193,11 @@ struct PasteboardSnapshot {
     }
 
     /// A kept `public.html` is the flavour a Chromium editor prefers, so we lend the text alone.
-    static func temporaryItem(carrying text: String) -> NSPasteboardItem? {
+    static func temporaryItem(
+        carrying data: Data, as type: NSPasteboard.PasteboardType
+    ) -> NSPasteboardItem? {
         let item = NSPasteboardItem()
-        guard item.setString(text, forType: .string),
+        guard item.setData(data, forType: type),
             item.setData(Data(), forType: ClipboardManager.internalType)
         else { return nil }
         return item

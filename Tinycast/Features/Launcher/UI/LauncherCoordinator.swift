@@ -280,6 +280,9 @@ final class LauncherCoordinator {
         case .dictate:
             if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }
             core.dictationCoordinator.toggleHandsFree()
+        case .drawOnScreen:
+            if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }
+            core.dictationCoordinator.toggleDrawing()
         case .sendDictation:
             dismissPalette()
             core.dictationCoordinator.accept(submits: true)

@@ -81,6 +81,15 @@ struct DictationSettingsView: View {
                             Text("Set “Press Globe key to” to “Do Nothing” so it only starts dictation.")
                         }
                     }
+                    Toggle(isOn: store.option(\.drawsOnScreen)) {
+                        SettingsRowTitle(.dictationCommands, "Draw while dictating")
+                        Text("Hold Left Shift and move the pointer to add a marked-up screenshot.")
+                    }
+                    HStack {
+                        SettingsRowTitle(.dictationCommands, "Draw on Screen shortcut")
+                        Spacer()
+                        ShortcutRecorder(action: .command(.drawOnScreen))
+                    }
                     Toggle(isOn: store.option(\.confirmsCancel)) {
                         SettingsRowTitle(.dictationCommands, "Ask before discarding")
                         Text("Only for recordings longer than 30 seconds.")

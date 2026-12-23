@@ -71,8 +71,8 @@ extension SettingsTab {
             [.joinNextMeeting, .mySchedule, .createEvent, .copyMeetingLink, .openInCalendar]
         case .dictation:
             [
-                .dictate, .sendDictation, .cancelDictation, .changeDictationMode, .dictationHistory,
-                .transcribeFile
+                .dictate, .drawOnScreen, .sendDictation, .cancelDictation, .changeDictationMode,
+                .dictationHistory, .transcribeFile
             ]
         default: []
         }

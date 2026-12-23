@@ -13,6 +13,7 @@ final class DictationRecording {
     let capture = Microphone()
     let panel = Panel()
     let output = Output()
+    let sketcher = Sketcher()
     let clock = ControlledWaits()
     let queue = DeliveryQueue()
     let library = DictationLibraryStore()
@@ -59,8 +60,10 @@ final class DictationRecording {
             models: models,
             injector: injector, audioDucker: output, capture: capture, cues: sounds, panel: panel,
             library: library,
-            transcribe: { _, _, _, _ in DictationTranscript(await transcriber.request()) },
-            currentTarget: { nil }, copyText: { output.copies.append($0) }, wait: clock.suspend,
+            sketcher: sketcher,
+            transcribe: { _, _, _, _ in await transcriber.request() },
+            currentTarget: { nil }, copyText: { output.copies.append($0) },
+            copyDrawings: { output.drawings.append($0) }, wait: clock.suspend,
             pace: { _ in try await Task.sleep(for: .seconds(3600)) },
             confirmEnable: { false }, showMessage: { message, _ in output.messages.append(message) })
     }
@@ -135,11 +138,33 @@ final class DictationRecording {
     }
 
     @MainActor
+    final class Sketcher: DictationSketching {
+        var isDrawing = false
+        /// Handed over only once the recording has ended, like a slow screenshot.
+        var late: DictationDrawing?
+        private(set) var isWatching = false
+        private(set) var draw: ((DictationDrawing) -> Void)?
+
+        func begin(
+            time: @escaping @MainActor () -> Double,
+            onDrawing: @escaping @MainActor (DictationDrawing) -> Void
+        ) {
+            isWatching = true
+            draw = onDrawing
+        }
+
+        func finish() { isWatching = false }
+        func settle() async { late.map { draw?($0) } }
+        func cancel() { isWatching = false }
+    }
+
+    @MainActor
     final class Output: DictationAudioDucking, PasteboardCaptureControlling {
         enum Audio { case startCue, duck, restore, stopCue, fadeUp }
 
         var audio: [Audio] = []
         var copies: [String] = []
+        var drawings: [[DictationPiece]] = []
         var messages: [String] = []
 
         func begin() { audio.append(.duck) }
@@ -165,8 +190,8 @@ final class DictationRecording {
 
         init(requests: AsyncStream<Transcript>.Continuation) { self.requests = requests }
 
-        func request() async -> String {
-            guard !closed else { return "" }
+        func request() async -> DictationTranscript {
+            guard !closed else { return DictationTranscript("") }
             return await withCheckedContinuation { response in
                 let request = Transcript(response)
                 pending = request
@@ -183,14 +208,14 @@ final class DictationRecording {
 
     @MainActor
     final class Transcript {
-        private var response: CheckedContinuation<String, Never>?
+        private var response: CheckedContinuation<DictationTranscript, Never>?
 
-        init(_ response: CheckedContinuation<String, Never>) { self.response = response }
+        init(_ response: CheckedContinuation<DictationTranscript, Never>) { self.response = response }
 
-        func finish(_ text: String) {
+        func finish(_ text: String, segments: [DictationTranscript.Segment] = []) {
             let response = self.response
             self.response = nil
-            response?.resume(returning: text)
+            response?.resume(returning: DictationTranscript(text, segments: segments))
         }
     }
 }

@@ -195,6 +195,20 @@ enum Permissions {
         NSWorkspace.shared.open(url)
     }
 
+    static func hasScreenRecording() -> Bool { CGPreflightScreenCaptureAccess() }
+
+    /// Shows the system's prompt the first time, and lists the app in Settings.
+    static func requestScreenRecording() { _ = CGRequestScreenCaptureAccess() }
+
+    @MainActor
+    static func openScreenRecordingSettings() {
+        guard
+            let url = URL(
+                string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+        else { return }
+        NSWorkspace.shared.open(url)
+    }
+
     @MainActor
     static func openMicrophoneSettings() {
         guard

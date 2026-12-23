@@ -20,7 +20,8 @@ final class DictationSession {
     var contextTask: Task<Void, Never>?
     var inserter: DictationLiveInserter?
     var background: DictationBackgroundTranscriber?
-    var drawings: [Data] = []
+    var draws = false
+    var drawings: [DictationDrawing] = []
 
     init(
         target: InjectionTarget?, profile: DictationProfile, choseProfile: Bool, isArmed: Bool,

@@ -53,6 +53,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case changeDictationMode = "command:change-dictation-mode"
     case dictationHistory = "command:dictation-history"
     case transcribeFile = "command:transcribe-file"
+    case drawOnScreen = "command:draw-on-screen"
     case settings = "command:settings"
     case about = "command:about"
     case support = "command:support"
@@ -137,6 +138,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .changeDictationMode: return "Change Dictation Mode"
         case .dictationHistory: return "Dictation History"
         case .transcribeFile: return "Transcribe File"
+        case .drawOnScreen: return "Draw on Screen"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
         case .support: return "Support Tinycast"
@@ -194,6 +196,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .changeDictationMode: return "arrow.triangle.2.circlepath"
         case .dictationHistory: return "clock.arrow.circlepath"
         case .transcribeFile: return "waveform.badge.plus"
+        case .drawOnScreen: return "scribble.variable"
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
         case .support: return "heart.fill"
@@ -205,7 +208,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         switch self {
         case .manageWidgets: return SettingsTab.widgets.tint
         case .dictate, .sendDictation, .cancelDictation, .changeDictationMode, .dictationHistory,
-            .transcribeFile:
+            .transcribeFile, .drawOnScreen:
             return SettingsTab.dictation.tint
         case .quickAI, .aiChat: return .purple
         case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
