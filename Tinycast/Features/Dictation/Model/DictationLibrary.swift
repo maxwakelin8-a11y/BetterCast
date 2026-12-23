@@ -83,6 +83,28 @@ struct DictationLibrary: Codable, Equatable, Sendable {
         profiles[index] = profile
     }
 
+    /// Adds or replaces a mode, which takes over any app, kind or site another mode had.
+    mutating func save(_ profile: DictationProfile) {
+        for index in profiles.indices where profiles[index].id != profile.id {
+            profiles[index].applications.removeAll { profile.applications.contains($0) }
+            profiles[index].categories.removeAll { profile.categories.contains($0) }
+            profiles[index].sites.removeAll { profile.sites.contains($0) }
+        }
+        if self.profile(id: profile.id) == nil { profiles.append(profile) } else { update(profile) }
+    }
+
+    mutating func duplicate(_ id: UUID) {
+        guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
+        profiles.insert(profiles[index].duplicate(), at: index + 1)
+    }
+
+    mutating func move(_ id: UUID, by offset: Int) {
+        guard let index = profiles.firstIndex(where: { $0.id == id }),
+            profiles.indices.contains(index + offset)
+        else { return }
+        profiles.swapAt(index, index + offset)
+    }
+
     /// The last mode stays, since dictation always needs one.
     mutating func remove(_ id: UUID) {
         guard profiles.count > 1 else { return }

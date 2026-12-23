@@ -4,12 +4,13 @@ import SwiftUI
 /// owns the label above it, so a pane can seat the list beside the command the exclusions belong to.
 struct DisabledApplicationsList: View {
     @Binding var bundleIDs: [String]
+    var removalLabel: (String) -> LocalizedStringResource = { "Stop excluding \($0)" }
 
     @State private var picking = false
 
     var body: some View {
         ForEach(bundleIDs, id: \.self) { bundleID in
-            DisabledAppRow(bundleID: bundleID) {
+            DisabledAppRow(bundleID: bundleID, removalLabel: removalLabel) {
                 bundleIDs.removeAll { $0 == bundleID }
             }
         }
@@ -45,6 +46,7 @@ struct DisabledApplicationsSection: View {
 /// One excluded app; only the bundle ID is stored, so name and icon resolve on the fly.
 private struct DisabledAppRow: View {
     let bundleID: String
+    let removalLabel: (String) -> LocalizedStringResource
     let onRemove: () -> Void
 
     @Environment(AppIndex.self) private var appIndex
@@ -57,7 +59,7 @@ private struct DisabledAppRow: View {
                     .foregroundStyle(.tertiary)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Stop excluding \(name)")
+            .accessibilityLabel(Text(removalLabel(name)))
         } label: {
             Label {
                 Text(name).lineLimit(1)

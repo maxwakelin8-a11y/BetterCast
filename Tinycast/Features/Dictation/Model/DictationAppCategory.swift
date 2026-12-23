@@ -126,6 +126,13 @@ enum DictationSite {
         return parts.host + parts.path
     }
 
+    /// One site per line or comma, as typed into a text field.
+    static func list(_ text: String) -> [String] {
+        var seen: Set<String> = []
+        return text.split { $0.isNewline || $0 == "," }.map { normalized(String($0)) }
+            .filter { !$0.isEmpty && seen.insert($0).inserted }
+    }
+
     private static func parts(_ value: String) -> (host: String, path: String) {
         var text = value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if let scheme = text.range(of: "://") { text = String(text[scheme.upperBound...]) }

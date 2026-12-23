@@ -313,7 +313,8 @@ enum SettingsSearchCatalog {
         .init(.aiChat, "Web search", keywords: ["browse", "internet"]),
         .init(.aiChat, "Suggested replies", keywords: ["choices", "chips", "follow-up", "buttons"]),
         .init(.aiChat, "Expand thinking", keywords: ["reasoning", "thoughts", "collapse", "fold", "unfold"]),
-        .init(.aiChat, "Tool call rounds", keywords: ["mcp", "tools", "limit", "loop", "agent", "unlimited"]),
+        .init(
+            .aiChat, "Tool call rounds", keywords: ["mcp", "tools", "limit", "loop", "agent", "unlimited"]),
         .init(
             .aiUsage, "Show usage in menu bar",
             keywords: ["limits", "rate limit", "quota", "claude", "chatgpt", "codex", "status item"]),
@@ -388,13 +389,36 @@ enum SettingsSearchCatalog {
         .init(.dictationDictation, "Enable Dictation"),
         .init(.dictationCommands, "Shortcut behavior"),
         .init(.dictationCommands, "Shortcut"),
-        .init(.dictationCommands, "Play sounds", keywords: ["sound", "chime", "beep", "audio", "feedback"]),
+        .init(.dictationCommands, "Ask before discarding", keywords: ["cancel", "escape", "confirm"]),
+        .init(group: .dictationModes, "Modes", keywords: ["profile", "preset", "prompt", "rewrite"]),
+        .init(.dictationModes, "Switch modes by app", keywords: ["website", "automatic", "activate"]),
+        .init(
+            group: .dictationVocabulary, "Vocabulary",
+            keywords: ["dictionary", "words", "names", "replace", "csv"]),
         .init(.dictationModel, "Voice model", keywords: ["cohere", "transcribe", "nano"]),
         .init(.dictationMemory, "Release model from memory"),
-        .init(.dictationOutput, "Microphone"),
+        .init(.dictationAudio, "Microphone", keywords: ["input", "device"]),
+        .init(.dictationAudio, "Raise the microphone's volume", keywords: ["gain", "quiet"]),
+        .init(.dictationAudio, "Even out loud and quiet speech", keywords: ["normalize", "volume"]),
+        .init(.dictationAudio, "Skip silence", keywords: ["pause", "gap"]),
+        .init(.dictationAudio, "Other sound while recording", keywords: ["music", "mute", "duck", "lower"]),
+        .init(.dictationAudio, "Play sounds", keywords: ["sound", "chime", "beep", "audio", "feedback"]),
+        .init(.dictationWindow, "Style", keywords: ["mini", "classic", "waveform"]),
+        .init(.dictationWindow, "Always show the mini window", keywords: ["pill", "idle"]),
+        .init(.dictationCleanup, "Remove filler words", keywords: ["um", "uh"]),
+        .init(.dictationCleanup, "Remove repeated words", keywords: ["stutter"]),
+        .init(.dictationCleanup, "Spoken formatting", keywords: ["new line", "paragraph", "quote"]),
         .init(.dictationOutput, "When finished"),
         .init(.dictationOutput, "Adapt capitalization", keywords: ["uppercase", "lowercase", "sentence"]),
-        .init(.dictationOutput, "Insert while recording", keywords: ["live", "streaming", "chunk", "pause"])
+        .init(.dictationOutput, "Insert while recording", keywords: ["live", "streaming", "chunk", "pause"]),
+        .init(.dictationOutput, "Type the text", keywords: ["keypress", "simulate", "keyboard"]),
+        .init(.dictationOutput, "Hold Shift to send", keywords: ["return", "enter", "submit"]),
+        .init(.dictationOutput, "Keep out of clipboard history", keywords: ["privacy", "manager"]),
+        .init(.dictationOutput, "Say when text was copied", keywords: ["notice", "notification"]),
+        .init(.dictationHistory, "Dictation history", keywords: ["past", "recordings", "transcripts"]),
+        .init(.dictationHistory, "Transcribe a file", keywords: ["audio", "video", "import"]),
+        .init(.dictationHistory, "Keep text", keywords: ["retention", "delete", "privacy"]),
+        .init(.dictationHistory, "Keep recordings", keywords: ["retention", "audio", "delete", "privacy"])
     ]
 
     private static let fullDiskAccessKeywords = ["privacy", "grant", "fda", "Доступ ко всему диску"]
@@ -682,7 +706,8 @@ enum SettingsSearchCatalog {
                 "notes", "snippets", "quicklinks", "chats", "presets", "clipboard", "images"
             ]),
         .init(group: .iCloudSyncGeneral, "Synced Settings", keywords: ["appearance", "login", "menu bar"]),
-        .init(group: .iCloudSyncNotSynced, "Not Synced", keywords: ["copied files", "passwords", "excluded"]),
+        .init(
+            group: .iCloudSyncNotSynced, "Not Synced", keywords: ["copied files", "passwords", "excluded"]),
         .init(group: .iCloudSyncMacs, "Synced Macs", keywords: ["devices", "remove", "rename", "computers"]),
         .init(.iCloudSyncData, "Delete iCloud Data", keywords: ["reset", "erase", "remove", "cloud data"])
     ]

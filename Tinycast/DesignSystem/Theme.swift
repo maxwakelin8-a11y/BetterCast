@@ -315,6 +315,7 @@ enum Theme {
         static let dictationPillMark = CGSize(width: 32, height: 4)
         static let dictationButton: CGFloat = 22
         static let dictationWaveBar: CGFloat = 2
+        static let dictationModeEditor = CGSize(width: 620, height: 600)
         static let dictationHistoryWindow = CGSize(width: 920, height: 620)
         static let dictationHistoryWindowMinimum = CGSize(width: 720, height: 420)
         static let dictationHistorySidebar: CGFloat = 280

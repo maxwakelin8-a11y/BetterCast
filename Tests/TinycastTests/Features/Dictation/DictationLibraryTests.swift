@@ -64,6 +64,52 @@ extension DictationSuite {
             #expect(library.profile(after: library.profiles[2].id).id == first)
         }
 
+        @Test func savingAModeMovesItsPlacesFromOtherModes() throws {
+            var library = library { mail, _ in
+                mail.applications = ["com.apple.mail", "com.example.other"]
+                mail.categories = [.mail, .social]
+                mail.sites = ["example.com"]
+            }
+            var code = try #require(library.profiles.last)
+            code.applications = ["com.apple.mail"]
+            code.categories = [.social]
+            code.sites = ["example.com"]
+            library.save(code)
+            #expect(library.profiles.count == 3)
+            #expect(library.profiles[1].applications == ["com.example.other"])
+            #expect(library.profiles[1].categories == [.mail])
+            #expect(library.profiles[1].sites.isEmpty)
+            #expect(library.profiles[2] == code)
+
+            library.save(DictationProfile(name: "New", preset: .note))
+            #expect(library.profiles.map(\.name).last == "New")
+        }
+
+        @Test func movingStopsAtTheEnds() {
+            var library = library { _, _ in }
+            let id = library.profiles[2].id
+            library.move(id, by: 1)
+            #expect(library.profiles[2].id == id)
+            library.move(id, by: -1)
+            #expect(library.profiles[1].id == id)
+        }
+
+        @Test func changingKindKeepsAPickedIcon() {
+            var mode = DictationProfile(name: "", preset: .message)
+            mode.change(to: .assistant)
+            #expect(mode.symbol == DictationProfile.Preset.assistant.symbol)
+            #expect(mode.usesSelection)
+            mode.symbol = "star"
+            mode.change(to: .note)
+            #expect(mode.symbol == "star")
+        }
+
+        @Test func aTypedSiteListIsTidied() {
+            #expect(
+                DictationSite.list("https://www.Example.com/\n\ndocs.example.com/a, example.com")
+                    == ["example.com", "docs.example.com/a"])
+        }
+
         @Test func theLastModeCannotBeRemoved() {
             var library = library { _, _ in }
             library.remove(library.activeProfileID)

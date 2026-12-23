@@ -70,9 +70,15 @@ extension SettingsAnchor {
 
     static let dictationDictation = Self(tab: .dictation, title: "Dictation")
     static let dictationCommands = Self(tab: .dictation, title: "Commands")
+    static let dictationModes = Self(tab: .dictation, title: "Modes")
+    static let dictationVocabulary = Self(tab: .dictation, title: "Vocabulary")
     static let dictationModel = Self(tab: .dictation, title: "Model")
     static let dictationMemory = Self(tab: .dictation, title: "Memory")
+    static let dictationAudio = Self(tab: .dictation, title: "Recording")
+    static let dictationWindow = Self(tab: .dictation, title: "Recording Window")
+    static let dictationCleanup = Self(tab: .dictation, title: "Text")
     static let dictationOutput = Self(tab: .dictation, title: "Output")
+    static let dictationHistory = Self(tab: .dictation, title: "History")
 
     static let fileSearchFileSearch = Self(tab: .fileSearch, title: "File Search")
     static let fileSearchFullDiskAccess = Self(tab: .fileSearch, title: "Full Disk Access")

@@ -110,6 +110,17 @@ struct DictationProfile: Codable, Equatable, Identifiable, Sendable {
         capitalizesInsert ?? (preset == .message && tone == .casual ? false : fallback)
     }
 
+    /// The icon follows the kind unless one was picked by hand.
+    mutating func change(to newPreset: Preset) {
+        if symbol == preset.symbol { symbol = newPreset.symbol }
+        if newPreset == .assistant {
+            usesApplication = true
+            usesSelection = true
+            usesClipboard = true
+        }
+        preset = newPreset
+    }
+
     func duplicate() -> DictationProfile {
         var copy = self
         copy.id = UUID()

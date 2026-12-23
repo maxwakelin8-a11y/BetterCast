@@ -7,6 +7,8 @@ struct DictationSettingsView: View {
     @Environment(DictationCoordinator.self) private var coordinator
     @Environment(MainAppLink.self) private var mainApp
     @Environment(AppSettings.self) private var settings
+    @Environment(DictationLibraryStore.self) private var store
+    @Environment(HotKeyManager.self) private var hotKeys
     @State private var microphones: [AVCaptureDevice] = []
     @State private var modelSize: Int64?
     @State private var microphoneAccess = Permissions.microphoneAccess()
@@ -64,26 +66,31 @@ struct DictationSettingsView: View {
                         Spacer()
                         ShortcutRecorder(action: .dictation)
                     }
+                    let issue = coordinator.holdShortcutIssue
                     if settings.dictationMode == .pushToTalk {
-                        let issue = coordinator.holdShortcutIssue
-                        Text(
-                            issue
-                                ?? String(
-                                    localized: """
-                                        Hold a key combination or a single modifier; release it to \
-                                        transcribe. Double taps work in toggle mode.
-                                        """)
-                        )
-                        .font(.caption)
-                        .foregroundStyle(issue == nil ? Color.secondary : Color.orange)
+                        Text(issue ?? Self.holdHint)
+                            .font(.caption)
+                            .foregroundStyle(issue == nil ? Color.secondary : Color.orange)
                     }
-                    Toggle(isOn: $settings.dictationPlaysSounds) {
-                        SettingsRowTitle(.dictationCommands, "Play sounds")
-                        Text("Play a sound when recording starts and stops.")
+                    if usesGlobe, Permissions.globeKeyOpensSomething {
+                        LabeledContent {
+                            Button("Keyboard Settings…") { Permissions.openKeyboardSettings() }
+                        } label: {
+                            Text("macOS uses the Globe key too")
+                                .foregroundStyle(.orange)
+                            Text("Set “Press Globe key to” to “Do Nothing” so it only starts dictation.")
+                        }
+                    }
+                    Toggle(isOn: store.option(\.confirmsCancel)) {
+                        SettingsRowTitle(.dictationCommands, "Ask before discarding")
+                        Text("Only for recordings longer than 30 seconds.")
                     }
                 } header: {
                     SettingsSectionHeader(.dictationCommands)
                 }
+
+                DictationModesSection()
+                DictationVocabularySection()
 
                 Section {
                     Picker(selection: $settings.dictationModel) {
@@ -138,40 +145,11 @@ struct DictationSettingsView: View {
                     Text("Releasing it when idle frees memory. The next dictation takes a moment longer.")
                 }
 
-                Section {
-                    Picker(selection: microphoneBinding) {
-                        Text(microphones.isEmpty ? "No microphone available" : "System default")
-                            .tag("")
-                        if !microphones.isEmpty { Divider() }
-                        ForEach(microphones, id: \.uniqueID) { microphone in
-                            Text(microphone.localizedName).tag(microphone.uniqueID)
-                        }
-                    } label: {
-                        SettingsRowTitle(.dictationOutput, "Microphone")
-                    }
-                    Picker(selection: $settings.dictationDestination) {
-                        ForEach(DictationDestination.allCases) { destination in
-                            Text(destination.title).tag(destination)
-                        }
-                    } label: {
-                        SettingsRowTitle(.dictationOutput, "When finished")
-                    }
-                    Toggle(isOn: $settings.dictationLiveInsertion) {
-                        SettingsRowTitle(.dictationOutput, "Insert while recording")
-                        Text("Paste each chunk as you speak, instead of only when finished.")
-                    }
-                    Toggle(isOn: $settings.dictationAdaptsCapitalization) {
-                        SettingsRowTitle(.dictationOutput, "Adapt capitalization")
-                        Text("Match the first letter to the text before the cursor.")
-                    }
-                } header: {
-                    SettingsSectionHeader(.dictationOutput)
-                } footer: {
-                    Text(
-                        "Press Return to finish dictating or Escape to cancel. Protected fields may refuse insertion."
-                    )
-                }
-
+                DictationAudioSection(microphones: microphones)
+                DictationCleanupSection()
+                DictationOutputSection()
+                DictationWindowSection()
+                DictationHistorySection()
             }
         }
         .formStyle(.grouped)
@@ -211,11 +189,18 @@ struct DictationSettingsView: View {
             set: { coordinator.setEnabled($0) })
     }
 
-    private var microphoneBinding: Binding<String> {
-        Binding(
-            get: { settings.dictationMicrophone ?? "" },
-            set: { settings.dictationMicrophone = $0.isEmpty ? nil : $0 })
+    private var usesGlobe: Bool {
+        switch hotKeys.binding(for: .dictation) {
+        case .globe, .doubleGlobe: true
+        default: false
+        }
     }
+
+    private static let holdHint = String(
+        localized: """
+            Hold it to talk and let go to finish. Double-tap it to keep recording hands-free until \
+            the next tap; for a key combination, one quick tap does that.
+            """)
 
     private var modelDescription: String {
         let approximate = Int64(settings.dictationModel.approximateInstalledMegabytes) * 1_000_000

@@ -181,6 +181,20 @@ enum Permissions {
         await AVCaptureDevice.requestAccess(for: .audio)
     }
 
+    /// macOS opens emoji or switches input source on the Globe key until it is told not to.
+    static var globeKeyOpensSomething: Bool {
+        let value = CFPreferencesCopyAppValue(
+            "AppleFnUsageType" as CFString, "com.apple.HIToolbox" as CFString)
+        return (value as? Int) != 0
+    }
+
+    @MainActor
+    static func openKeyboardSettings() {
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
+        else { return }
+        NSWorkspace.shared.open(url)
+    }
+
     @MainActor
     static func openMicrophoneSettings() {
         guard
