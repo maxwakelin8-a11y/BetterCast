@@ -106,6 +106,7 @@ struct DictationOptions: Codable, Equatable, Sendable {
     /// The mouse button that records, counted as macOS counts them; nil turns it off.
     var mouseButton: Int?
     var drawsOnScreen = true
+    var showsInMenuBar = true
 
     init() {}
 
@@ -135,5 +136,6 @@ struct DictationOptions: Codable, Equatable, Sendable {
         audioRetention = values.tolerant(.audioRetention, fallback.audioRetention)
         mouseButton = values.tolerant(.mouseButton, nil)
         drawsOnScreen = values.tolerant(.drawsOnScreen, fallback.drawsOnScreen)
+        showsInMenuBar = values.tolerant(.showsInMenuBar, fallback.showsInMenuBar)
     }
 }

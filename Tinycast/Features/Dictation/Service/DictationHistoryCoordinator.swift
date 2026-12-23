@@ -27,6 +27,7 @@ final class DictationHistoryCoordinator {
     @ObservationIgnored private let copyText: (String) -> Void
     @ObservationIgnored private let showMessage: (String, DialogTone) -> Void
     @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
+    @ObservationIgnored private var menuBar: DictationMenuBarController?
     @ObservationIgnored private lazy var window = AppWindowController(
         title: String(localized: "Dictation History"), contentSize: Theme.Size.dictationHistoryWindow,
         minimumSize: Theme.Size.dictationHistoryWindowMinimum, resizable: true,
@@ -54,6 +55,16 @@ final class DictationHistoryCoordinator {
         if selection.isEmpty, let latest = store.records.first { selection = [latest.id] }
         window.show { DictationHistoryView(history: self) }
     }
+
+    func setMenuBarItem(visible: Bool, settings: AppSettings) {
+        guard visible != (menuBar != nil) else { return }
+        menuBar?.remove()
+        menuBar =
+            visible
+            ? DictationMenuBarController(dictation: dictation, history: self, settings: settings) : nil
+    }
+
+    func showStatusInMenuBar() { menuBar?.showStatus() }
 
     func focusExisting() -> Bool { window.focus() }
 

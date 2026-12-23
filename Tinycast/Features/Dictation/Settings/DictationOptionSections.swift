@@ -84,6 +84,10 @@ struct DictationWindowSection: View {
                 SettingsRowTitle(.dictationWindow, "Always show the mini window")
                 Text("Keeps a small pill on screen to click when you want to talk.")
             }
+            Toggle(isOn: store.option(\.showsInMenuBar)) {
+                SettingsRowTitle(.dictationWindow, "Show dictation in the menu bar")
+                Text("Click it to record, or right-click it for modes, microphones and history.")
+            }
         } header: {
             SettingsSectionHeader(.dictationWindow)
         }

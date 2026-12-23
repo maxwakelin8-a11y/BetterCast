@@ -195,8 +195,7 @@ final class DictationProcessor {
         return parts
     }
 
-    /// The speech model takes one request at a time. Cancelling a caller never cancels the model,
-    /// since stopping it mid-request would unload it.
+    /// One request at a time, never cancelled mid-way: stopping the model would unload it.
     private func inTurn<Value: Sendable>(
         _ operation: @escaping @MainActor () async throws -> Value
     ) async throws -> Value {

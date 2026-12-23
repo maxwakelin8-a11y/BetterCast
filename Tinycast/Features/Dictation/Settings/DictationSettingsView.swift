@@ -81,6 +81,17 @@ struct DictationSettingsView: View {
                             Text("Set “Press Globe key to” to “Do Nothing” so it only starts dictation.")
                         }
                     }
+                    Picker(selection: store.option(\.mouseButton)) {
+                        Text("None").tag(Int?.none)
+                        Divider()
+                        ForEach(DictationMouseMonitor.buttons, id: \.self) { button in
+                            Text(button == 2 ? "Middle button" : "Button \(button + 1)").tag(
+                                Int?.some(button))
+                        }
+                    } label: {
+                        SettingsRowTitle(.dictationCommands, "Mouse button")
+                        Text("Click to start and finish, or hold it to talk. Other apps no longer see it.")
+                    }
                     Toggle(isOn: store.option(\.drawsOnScreen)) {
                         SettingsRowTitle(.dictationCommands, "Draw while dictating")
                         Text("Hold Left Shift and move the pointer to add a marked-up screenshot.")

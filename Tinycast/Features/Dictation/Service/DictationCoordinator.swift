@@ -41,6 +41,7 @@ final class DictationCoordinator {
     @ObservationIgnored private(set) var cueTask: Task<Void, Never>?
     @ObservationIgnored private var discardTask: Task<Void, Never>?
     @ObservationIgnored private var doneTask: Task<Void, Never>?
+    @ObservationIgnored private var mouseDownAt: ContinuousClock.Instant?
     @ObservationIgnored private var hasExplainedRewriteFailure = false
     /// The field a mic button is dictating into; nil for a shortcut's session.
     private(set) var field: DictationField?
@@ -287,6 +288,23 @@ final class DictationCoordinator {
         }
         field = DictationField(editor: ObjectIdentifier(editor))
         begin(target: .ownEditor(editor), isHandsFree: true)
+    }
+
+    /// Click to start and click again to finish, or hold to talk.
+    func mousePressed() {
+        guard !isRunning else {
+            mouseDownAt = nil
+            finish()
+            return
+        }
+        mouseDownAt = .now
+        startHandsFree()
+    }
+
+    func mouseReleased() {
+        guard let mouseDownAt else { return }
+        self.mouseDownAt = nil
+        if isRunning, mouseDownAt.duration(to: .now) >= Self.longestTap { finish() }
     }
 
     func toggleHandsFree() {
@@ -865,6 +883,8 @@ final class DictationCoordinator {
         panel.state.actions.openSettings = settings
         panel.state.actions.openHistory = history
     }
+
+    func openSettings() { panel.state.actions.openSettings() }
 
     func cancel() {
         guard phase != .idle || !settings.dictationEnabled else { return }

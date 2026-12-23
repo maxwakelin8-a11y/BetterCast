@@ -26,6 +26,7 @@ final class AppCore {
     let textInjector: TextInjector
     let hotKeys = HotKeyManager()
     let dictationAudioDucker = DictationAudioDucker()
+    private let dictationMouse = DictationMouseMonitor()
     let dictationLibrary = DictationLibraryStore(directory: AppPaths.applicationSupport())
     /// The main app's alone: Settings asks for its window rather than reading the recordings.
     let dictationHistory = DictationHistoryStore(
@@ -511,6 +512,7 @@ final class AppCore {
             hyperKey.healthTicker = healthTicker
             hotKeys.modifierTapMonitor.healthTicker = healthTicker
             snippetListener.healthTicker = healthTicker
+            dictationMouse.healthTicker = healthTicker
 
             hotKeys.onTogglePalette = { [weak self] in self?.paletteCoordinator.togglePalette() }
             startDictation()
@@ -664,7 +666,12 @@ final class AppCore {
         dictationCoordinator.onOpen(
             settings: { [weak self] in self?.settingsCoordinator.showSettings(tab: .dictation) },
             history: { [weak self] in self?.dictationHistoryCoordinator.show() })
+        dictationMouse.onPress = { [weak self] in self?.dictationCoordinator.mousePressed() }
+        dictationMouse.onRelease = { [weak self] in self?.dictationCoordinator.mouseReleased() }
         applyDictationEnabled()
+        track(
+            dictationCoordinator, { _ = $0.status },
+            reproject: { $0.dictationHistoryCoordinator.showStatusInMenuBar() })
         Task { [weak self] in
             guard let self else { return }
             await dictationHistory.load()
@@ -676,6 +683,15 @@ final class AppCore {
         appIndex.setCommandsVisible(Set(SettingsTab.dictation.ownedCommands), settings.dictationEnabled)
         if !settings.dictationEnabled { dictationCoordinator.cancel() }
         dictationCoordinator.refreshPanel()
+        applyDictationControls()
+    }
+
+    /// The mouse button and the menu bar item, which come and go with the feature.
+    private func applyDictationControls() {
+        let options = dictationLibrary.library.options
+        dictationMouse.watch(settings.dictationEnabled ? options.mouseButton : nil)
+        dictationHistoryCoordinator.setMenuBarItem(
+            visible: settings.dictationEnabled && options.showsInMenuBar, settings: settings)
     }
 
     private func applyDictationLibrary() {
@@ -685,6 +701,7 @@ final class AppCore {
         }
         pruneDictationHistory()
         dictationCoordinator.refreshPanel()
+        applyDictationControls()
     }
 
     private func pruneDictationHistory() {
