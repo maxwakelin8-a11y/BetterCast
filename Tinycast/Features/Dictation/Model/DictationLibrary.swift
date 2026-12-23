@@ -6,9 +6,12 @@ struct DictationLibrary: Codable, Equatable, Sendable {
     var activeProfileID: UUID
     var vocabulary: [DictationVocabularyEntry] = []
     var options = DictationOptions()
+    /// Fixed, since both processes start from an unsaved library and must mean the same mode.
+    private static let firstProfileID = UUID(uuidString: "D1C7A710-0000-4000-8000-000000000001")!
 
     init() {
-        let profile = DictationProfile(name: String(localized: "Default"), preset: .message)
+        var profile = DictationProfile(name: String(localized: "Default"), preset: .message)
+        profile.id = Self.firstProfileID
         profiles = [profile]
         activeProfileID = profile.id
     }

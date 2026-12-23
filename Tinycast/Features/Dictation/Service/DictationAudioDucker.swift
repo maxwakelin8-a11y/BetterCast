@@ -7,6 +7,13 @@ protocol DictationAudioDucking {
     func begin()
     func end()
     func restoreImmediately()
+    func begin(_ kind: DictationBackgroundAudio)
+}
+
+extension DictationAudioDucking {
+    func begin(_ kind: DictationBackgroundAudio) {
+        if kind != .keep { begin() }
+    }
 }
 
 @MainActor
@@ -29,6 +36,8 @@ final class DictationAudioDucker: DictationAudioDucking {
     private let resolveOutput: (String) throws -> Output?
     private var snapshot: Snapshot?
     private var transition: Task<Void, Never>?
+    private let player: DictationMediaPlayer
+    private var pausedPlayer = false
 
     init(
         fileURL: URL = AppPaths.applicationSupport().appending(path: "dictation-volume.json"),
@@ -42,8 +51,10 @@ final class DictationAudioDucker: DictationAudioDucking {
             try AudioHardwareSystem.shared.device(forUID: uid).flatMap {
                 try DictationAudioDucker.output(for: $0)
             }
-        }
+        },
+        player: DictationMediaPlayer = DictationMediaPlayer()
     ) {
+        self.player = player
         self.fileURL = fileURL
         self.fadeStepDuration = fadeStepDuration
         self.defaultOutput = defaultOutput
@@ -56,7 +67,24 @@ final class DictationAudioDucker: DictationAudioDucking {
         schedule { _ = try await $0.recoverSavedVolume() }
     }
 
-    func begin() {
+    func begin() { duck(to: 0.1) }
+
+    func begin(_ kind: DictationBackgroundAudio) {
+        switch kind {
+        case .keep: break
+        case .lower: duck(to: 0.1)
+        case .mute: duck(to: 0)
+        case .pause:
+            if !pausedPlayer { pausedPlayer = player.pauseIfPlaying() }
+        }
+    }
+
+    private func resumePlayer() {
+        if pausedPlayer { player.resume() }
+        pausedPlayer = false
+    }
+
+    private func duck(to share: Float) {
         schedule { ducker in
             if ducker.snapshot == nil {
                 guard try await ducker.recoverSavedVolume(),
@@ -69,11 +97,12 @@ final class DictationAudioDucker: DictationAudioDucking {
                 ducker.snapshot = Snapshot(output: output, volume: volume)
             }
             guard let snapshot = ducker.snapshot else { return }
-            try await ducker.fade(to: snapshot.volume.original * 0.1, release: false)
+            try await ducker.fade(to: snapshot.volume.original * share, release: false)
         }
     }
 
     func end() {
+        resumePlayer()
         guard snapshot != nil || transition != nil else { return }
         schedule { ducker in
             guard let snapshot = ducker.snapshot else { return }
@@ -82,6 +111,7 @@ final class DictationAudioDucker: DictationAudioDucking {
     }
 
     func restoreImmediately() {
+        resumePlayer()
         transition?.cancel()
         if let snapshot, let current = try? snapshot.output.read(), snapshot.volume.matches(current) {
             do { try snapshot.output.write(snapshot.volume.original) } catch {

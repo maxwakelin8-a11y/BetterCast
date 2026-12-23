@@ -43,26 +43,50 @@ extension DictationSuite {
 
         nonisolated private static let begin = "dt-begin.caf"
         nonisolated private static let confirm = "dt-confirm.caf"
-        nonisolated private static let missingSets: [Set<String>] = [[], [begin], [confirm], [begin, confirm]]
+        nonisolated private static let missingSets: [Set<String>] = [
+            [], [begin], [confirm], [begin, confirm]
+        ]
         private static let resources =
             "/System/Library/PrivateFrameworks/AssistantServices.framework/Resources/"
 
         @Test(arguments: missingSets)
-        func theRunnerLoadsMacOSDictationSoundsInOrder(_ missing: Set<String>) {
-            let speaker = Speaker(missing: missing)
-            _ = DictationCueRunner(load: speaker.load)
-            #expect(speaker.loaded == [Self.resources + Self.begin, Self.resources + Self.confirm])
-        }
-
-        @Test(arguments: missingSets, [DictationCueRunner.Cue.start, .stop])
-        func aCueStopsEveryLoadedSoundThenPlaysItsOwn(_ missing: Set<String>, _ cue: DictationCueRunner.Cue) {
+        func preparingLoadsEachSoundOnce(_ missing: Set<String>) {
             let speaker = Speaker(missing: missing)
             let runner = DictationCueRunner(load: speaker.load)
-            runner.play(cue)
-            let own = cue == .start ? Self.begin : Self.confirm
-            let stops = [Self.begin, Self.confirm].filter { !missing.contains($0) }.map { "stop \($0)" }
-            let plays = missing.contains(own) ? [] : ["play \(own)"]
-            #expect(speaker.events == stops + plays)
+            #expect(speaker.loaded.isEmpty)
+            runner.prepare(.system)
+            #expect(speaker.loaded == [Self.resources + Self.begin, Self.resources + Self.confirm])
+            guard missing.isEmpty else { return }
+            runner.prepare(.system)
+            #expect(speaker.loaded.count == 2)
+        }
+
+        @Test func aCueStopsTheOneBeforeIt() {
+            let speaker = Speaker(missing: [])
+            let runner = DictationCueRunner(load: speaker.load)
+            runner.play(.start)
+            runner.play(.stop)
+            #expect(
+                speaker.events == ["play \(Self.begin)", "stop \(Self.begin)", "play \(Self.confirm)"])
+        }
+
+        @Test func aMissingSoundIsSilent() {
+            let speaker = Speaker(missing: [Self.confirm])
+            let runner = DictationCueRunner(load: speaker.load)
+            runner.play(.stop)
+            #expect(speaker.events.isEmpty)
+        }
+
+        @Test(arguments: DictationSoundSet.allCases)
+        func everySetNamesSoundsThisMacHas(_ set: DictationSoundSet) {
+            var urls: [URL] = []
+            let runner = DictationCueRunner { url in
+                urls.append(url)
+                return nil
+            }
+            runner.prepare(set)
+            #expect(urls.count == 2)
+            #expect(urls.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })
         }
     }
 }

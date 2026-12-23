@@ -12,6 +12,20 @@ protocol DictationCapturing: AnyObject {
     func start(microphoneID: String?) async throws
     func stop() async -> [Float]
     func snapshot() -> [Float]
+    func snapshot(from start: Int) -> [Float]
+    /// Known before recording, since opening a headset's microphone drops its sound quality.
+    func isBluetooth(microphoneID: String?) -> Bool
+    /// The last word is still on its way in when the key comes up.
+    func waitForTail() async
+    /// Turns the microphone up for the next recording and back afterwards.
+    func setRaisesVolume(_ raises: Bool)
+}
+
+extension DictationCapturing {
+    func snapshot(from start: Int) -> [Float] { Array(snapshot().dropFirst(start)) }
+    func isBluetooth(microphoneID: String?) -> Bool { false }
+    func waitForTail() async {}
+    func setRaisesVolume(_ raises: Bool) {}
 }
 
 @MainActor
@@ -44,6 +58,8 @@ final class DictationCapture: DictationCapturing {
     private var session: AVCaptureSession?
     private var output: AVCaptureAudioDataOutput?
     private var collector: AudioCollector?
+    private var raisesVolume = false
+    private var originalVolume: (uid: String, volume: Float)?
 
     func start(microphoneID: String?) async throws {
         let permission = AVCaptureDevice.authorizationStatus(for: .audio)
@@ -54,12 +70,11 @@ final class DictationCapture: DictationCapturing {
             granted = permission == .authorized
         }
         guard granted else { throw Failure.microphoneDenied }
-        let device =
-            microphoneID.map { id in Self.microphones.first { $0.uniqueID == id } }
-            ?? AVCaptureDevice.default(for: .audio)
-        guard let device else { throw Failure.microphoneUnavailable }
-        isBluetooth = [kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE]
-            .contains(UInt32(bitPattern: device.transportType))
+        guard let device = Self.device(microphoneID) else { throw Failure.microphoneUnavailable }
+        isBluetooth = Self.isBluetooth(device)
+        if raisesVolume, let volume = DictationInputVolume.raise(device.uniqueID) {
+            originalVolume = (device.uniqueID, volume)
+        }
         guard let input = try? AVCaptureDeviceInput(device: device) else {
             throw Failure.captureUnavailable
         }
@@ -98,7 +113,26 @@ final class DictationCapture: DictationCapturing {
         }
     }
 
+    func isBluetooth(microphoneID: String?) -> Bool {
+        Self.device(microphoneID).map(Self.isBluetooth) ?? false
+    }
+
+    func waitForTail() async { try? await Task.sleep(for: .milliseconds(60)) }
+
+    func setRaisesVolume(_ raises: Bool) { raisesVolume = raises }
+
+    private static func device(_ id: String?) -> AVCaptureDevice? {
+        id.flatMap { id in microphones.first { $0.uniqueID == id } } ?? AVCaptureDevice.default(for: .audio)
+    }
+
+    private static func isBluetooth(_ device: AVCaptureDevice) -> Bool {
+        [kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE]
+            .contains(UInt32(bitPattern: device.transportType))
+    }
+
     func stop() async -> [Float] {
+        if let originalVolume { DictationInputVolume.set(originalVolume.volume, on: originalVolume.uid) }
+        originalVolume = nil
         guard let session else { return [] }
         self.session = nil
         let box = CaptureSessionBox(session)
@@ -113,6 +147,11 @@ final class DictationCapture: DictationCapturing {
     func snapshot() -> [Float] {
         guard session != nil else { return [] }
         return collector?.snapshot() ?? []
+    }
+
+    func snapshot(from start: Int) -> [Float] {
+        guard session != nil else { return [] }
+        return collector?.snapshot(from: start) ?? []
     }
 }
 
@@ -182,4 +221,6 @@ private final class AudioCollector: NSObject, AVCaptureAudioDataOutputSampleBuff
     func finish() -> [Float] { queue.sync { samples } }
 
     func snapshot() -> [Float] { queue.sync { samples } }
+
+    func snapshot(from start: Int) -> [Float] { queue.sync { Array(samples.dropFirst(start)) } }
 }

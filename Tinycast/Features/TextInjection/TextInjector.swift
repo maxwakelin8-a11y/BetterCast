@@ -6,10 +6,16 @@ struct InjectedText: Equatable, Sendable {
     let text: String
     /// Leaves the caret this many characters back from the end; nil leaves it after the text.
     let cursorOffsetFromEnd: Int?
+    /// Sent as keystrokes alone, for apps that take neither a paste nor an Accessibility edit.
+    var isTyped = false
+    /// Presses Return once the text is in, which sends it in most chats.
+    var submits = false
 
-    init(_ text: String, cursorOffsetFromEnd: Int? = nil) {
+    init(_ text: String, cursorOffsetFromEnd: Int? = nil, isTyped: Bool = false, submits: Bool = false) {
         self.text = text
         self.cursorOffsetFromEnd = cursorOffsetFromEnd
+        self.isTyped = isTyped
+        self.submits = submits
     }
 
     /// UTF-16 distance from the start of the inserted text to where the caret should land.
@@ -357,6 +363,7 @@ final class TextInjector {
             case .matched(let range):
                 editor.inject(injected, over: range)
                 completion.confirm()
+                if injected.submits { editor.doCommand(by: #selector(NSResponder.insertNewline(_:))) }
                 return
             case .rejected:
                 return
@@ -392,27 +399,31 @@ final class TextInjector {
                 targetApp: targetApp)
         else { return }
 
-        guard
-            let accessibilityReplacement = try? await replaceUsingAccessibility(
-                injected,
-                targetApp: targetApp,
-                expectedKeyword: expectedKeyword,
-                keywordLength: keywordLength,
-                automaticGeneration: automaticGeneration)
-        else { return }
-        if accessibilityReplacement == .delivered {
-            completion.confirm()
-            return
+        if !injected.isTyped {
+            guard
+                let accessibilityReplacement = try? await replaceUsingAccessibility(
+                    injected,
+                    targetApp: targetApp,
+                    expectedKeyword: expectedKeyword,
+                    keywordLength: keywordLength,
+                    automaticGeneration: automaticGeneration)
+            else { return }
+            if accessibilityReplacement == .delivered {
+                await submit(injected, in: targetApp)
+                completion.confirm()
+                return
+            }
+            guard accessibilityReplacement.fallsBackToEvents else { return }
         }
-        guard accessibilityReplacement.fallsBackToEvents else { return }
 
         guard
             await deliverUsingEvents(
-                injected.text,
+                injected,
                 keywordLength: keywordLength,
                 targetApp: targetApp,
                 automaticGeneration: automaticGeneration)
         else { return }
+        await submit(injected, in: targetApp)
 
         guard let offset = injected.cursorOffsetFromEnd, offset > 0 else {
             completion.confirm()
@@ -434,17 +445,26 @@ final class TextInjector {
         completion.confirm()
     }
 
+    /// A chat's own editor needs a moment to take the text in before Return can send it.
+    private func submit(_ injected: InjectedText, in targetApp: NSRunningApplication) async {
+        guard injected.submits, await wait(for: .milliseconds(120)),
+            deliveryIsAllowed(automaticGeneration: nil, targetApp: targetApp)
+        else { return }
+        _ = postKey(code: CGKeyCode(kVK_Return), targetApp: targetApp)
+    }
+
     private func deliverUsingEvents(
-        _ text: String,
+        _ injected: InjectedText,
         keywordLength: Int,
         targetApp: NSRunningApplication,
         automaticGeneration: AutomaticGeneration?
     ) async -> Bool {
+        let text = injected.text
         let isShortSingleLine =
             text.count <= 100
             && !text.contains("\n")
             && !text.contains("\r")
-        if isShortSingleLine {
+        if injected.isTyped || isShortSingleLine {
             return await deliverUsingUnicodeEvents(
                 text,
                 keywordLength: keywordLength,

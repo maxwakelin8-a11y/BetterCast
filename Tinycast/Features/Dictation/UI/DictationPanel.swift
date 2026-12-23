@@ -2,14 +2,6 @@ import AppKit
 import Carbon.HIToolbox
 import SwiftUI
 
-@MainActor
-@Observable
-final class DictationDisplayState {
-    enum Phase { case listening, transcribing }
-    var phase: Phase = .listening
-    var levels = [Float](repeating: 0, count: DictationSpectrum.barCount)
-}
-
 private struct DictationWaveform: View {
     let levels: [Float]
     let processing: Bool
@@ -116,6 +108,12 @@ protocol DictationPanelPresenting: AnyObject {
 
     func show()
     func close()
+    /// The modes or the look changed.
+    func refresh()
+}
+
+extension DictationPanelPresenting {
+    func refresh() {}
 }
 
 @MainActor
