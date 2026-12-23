@@ -157,7 +157,7 @@ The waveform shows 21 logarithmic bands from 32 to 5000 Hz, at most 20 times a s
 
 The suites are under `Tests/TinycastTests/Features/Dictation` and need no model, microphone or permission:
 `DictationRecording` is a coordinator with fake ones, and `DictationWorkerTests` runs the real pipe against
-a Node stub. [testing](../testing.md) lists what each covers.
+a Node stub.
 
 By hand, with a real microphone:
 
