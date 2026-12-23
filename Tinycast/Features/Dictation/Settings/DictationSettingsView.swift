@@ -101,6 +101,11 @@ struct DictationSettingsView: View {
                         Spacer()
                         ShortcutRecorder(action: .command(.drawOnScreen))
                     }
+                    HStack {
+                        SettingsRowTitle(.dictationCommands, "Paste Last Dictation shortcut")
+                        Spacer()
+                        ShortcutRecorder(action: .command(.pasteLastDictation))
+                    }
                     Toggle(isOn: store.option(\.confirmsCancel)) {
                         SettingsRowTitle(.dictationCommands, "Ask before discarding")
                         Text("Only for recordings longer than 30 seconds.")

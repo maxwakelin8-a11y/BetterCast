@@ -19,7 +19,6 @@ final class DictationInkPanel: NSPanel {
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
-        canvas.isGeometryFlipped = true
         for layer in [outline, ink] {
             layer.fillColor = nil
             layer.lineCap = .round
@@ -42,7 +41,11 @@ final class DictationInkPanel: NSPanel {
     func show(_ sketch: DictationSketch, on screen: NSScreen) {
         fadeTask?.cancel()
         let path = CGMutablePath()
-        for stroke in sketch.strokes { path.addPath(DictationSketch.path(through: stroke)) }
+        // Sketches count from the top, and AppKit resets a flipped geometry on the view's own layer.
+        let flip = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: screen.frame.height)
+        for stroke in sketch.strokes {
+            path.addPath(DictationSketch.path(through: stroke), transform: flip)
+        }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         outline.path = path

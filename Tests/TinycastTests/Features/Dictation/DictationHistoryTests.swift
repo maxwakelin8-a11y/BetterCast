@@ -96,6 +96,24 @@ extension DictationSuite {
             recording.shutdown()
         }
 
+        @Test("The last dictation can be had again, but a file's transcript isn't one")
+        func pastesTheLastDictation() {
+            recording.coordinator.pasteLast()
+            #expect(recording.output.copies.isEmpty)
+            #expect(recording.output.messages.count == 1)
+            var spoken = DictationRecord()
+            spoken.text = "Said a minute ago."
+            spoken.date = .now.addingTimeInterval(-60)
+            var file = DictationRecord()
+            file.source = .file
+            file.text = "A long meeting."
+            recording.history.add(spoken)
+            recording.history.add(file)
+            recording.coordinator.pasteLast()
+            #expect(recording.output.copies == ["Said a minute ago."])
+            recording.shutdown()
+        }
+
         @Test("Nothing is kept when history is off")
         func keepsNothing() async throws {
             recording.library.update { $0.options.textRetention = .none }

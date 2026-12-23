@@ -292,6 +292,9 @@ final class LauncherCoordinator {
         case .changeDictationMode:
             dismissPalette()
             core.dictationCoordinator.cycleMode()
+        case .pasteLastDictation:
+            if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }
+            core.dictationCoordinator.pasteLast()
         case .dictationHistory:
             dismissPalette()
             core.dictationHistoryCoordinator.show()

@@ -392,6 +392,7 @@ enum SettingsSearchCatalog {
         .init(.dictationCommands, "Mouse button", keywords: ["middle", "side", "click"]),
         .init(.dictationCommands, "Draw while dictating", keywords: ["screenshot", "circle", "sketch"]),
         .init(.dictationCommands, "Draw on Screen shortcut", keywords: ["screenshot", "shift"]),
+        .init(.dictationCommands, "Paste Last Dictation shortcut", keywords: ["again", "repeat", "insert"]),
         .init(.dictationCommands, "Ask before discarding", keywords: ["cancel", "escape", "confirm"]),
         .init(group: .dictationModes, "Modes", keywords: ["profile", "preset", "prompt", "rewrite"]),
         .init(.dictationModes, "Switch modes by app", keywords: ["website", "automatic", "activate"]),

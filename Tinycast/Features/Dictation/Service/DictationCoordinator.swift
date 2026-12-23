@@ -332,6 +332,30 @@ final class DictationCoordinator {
         begin(target: currentTarget(), isHandsFree: true)
     }
 
+    /// For a paste that missed, or a second place that needs the same words.
+    func pasteLast() {
+        guard !isRunning else { return }
+        let last = history?.records.first { $0.source == .microphone && !$0.text.isBlank }
+        guard let text = last?.text else {
+            showMessage(String(localized: "There is no dictation to paste"), .danger)
+            return
+        }
+        guard let target = currentTarget() else {
+            copyText(text)
+            showMessage(String(localized: "Copied to clipboard"), .success)
+            return
+        }
+        injector.deliver(
+            InjectedText(text, isTyped: options.typesText), target: target, expectedKeyword: nil,
+            keywordLength: 0, automaticGeneration: nil, isValid: { true }, onDelivered: {},
+            onFailed: { [weak self] in
+                self?.copyText(text)
+                self?.showMessage(
+                    String(localized: "Couldn't paste into this app, so your words are on the clipboard"),
+                    .danger)
+            })
+    }
+
     /// Records for whoever asks rather than the app in front, and answers nil if nothing came of it.
     func words(in profile: DictationProfile? = nil) async -> String? {
         guard settings.dictationEnabled else { return nil }

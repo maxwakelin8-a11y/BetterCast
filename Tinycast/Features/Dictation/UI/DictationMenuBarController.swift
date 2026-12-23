@@ -99,6 +99,10 @@ final class DictationMenuBarController: NSObject, NSMenuDelegate {
                 history.chooseFiles()
             })
         menu.addItem(
+            ClosureMenuItem(
+                CommandID.pasteLastDictation.name, symbol: CommandID.pasteLastDictation.sfSymbol
+            ) { dictation.pasteLast() })
+        menu.addItem(
             ClosureMenuItem(CommandID.dictationHistory.name, symbol: "clock.arrow.circlepath") {
                 history.show()
             })

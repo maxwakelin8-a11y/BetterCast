@@ -17,6 +17,7 @@ final class DictationRecording {
     let clock = ControlledWaits()
     let queue = DeliveryQueue()
     let library = DictationLibraryStore()
+    let history: DictationHistoryStore
     let hotKeys: HotKeyManager
     let coordinator: DictationCoordinator
     private let transcripts = AsyncStream<Transcript>.makeStream()
@@ -26,6 +27,7 @@ final class DictationRecording {
     init(preset: DictationProfile.Preset = .message) throws {
         prefs = try ScratchDefaults("dictation-field")
         files = try ScratchDirectory("dictation-field")
+        history = DictationHistoryStore(directory: files.url.appending(path: "history"))
         let settings = AppSettings(defaults: prefs.defaults, domain: prefs.name)
         settings.dictationEnabled = true
         settings.dictationMode = .toggle
@@ -59,7 +61,7 @@ final class DictationRecording {
             hotKeys: hotKeys,
             models: models,
             injector: injector, audioDucker: output, capture: capture, cues: sounds, panel: panel,
-            library: library,
+            library: library, history: history,
             sketcher: sketcher,
             transcribe: { _, _, _, _ in await transcriber.request() },
             currentTarget: { nil }, copyText: { output.copies.append($0) },

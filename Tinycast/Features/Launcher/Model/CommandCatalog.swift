@@ -72,7 +72,7 @@ extension SettingsTab {
         case .dictation:
             [
                 .dictate, .drawOnScreen, .sendDictation, .cancelDictation, .changeDictationMode,
-                .dictationHistory, .transcribeFile
+                .pasteLastDictation, .dictationHistory, .transcribeFile
             ]
         default: []
         }
