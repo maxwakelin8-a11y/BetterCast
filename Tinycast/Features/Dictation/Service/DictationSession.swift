@@ -16,6 +16,9 @@ final class DictationSession {
     var finishWhenStarted = false
     var awaitsStartCue = false
     var submits = false
+    /// The words go to whoever asked for them instead of into an app.
+    let isRequested: Bool
+    var receiver: ((String?) -> Void)?
     var context = DictationContext()
     var contextTask: Task<Void, Never>?
     var inserter: DictationLiveInserter?
@@ -25,13 +28,14 @@ final class DictationSession {
 
     init(
         target: InjectionTarget?, profile: DictationProfile, choseProfile: Bool, isArmed: Bool,
-        isHandsFree: Bool
+        isHandsFree: Bool, isRequested: Bool = false
     ) {
         self.target = target
         self.profile = profile
         self.choseProfile = choseProfile
         self.isArmed = isArmed
         self.isHandsFree = isHandsFree
+        self.isRequested = isRequested
     }
 
     var editsSelection: Bool {

@@ -107,6 +107,10 @@ struct DictationOptions: Codable, Equatable, Sendable {
     var mouseButton: Int?
     var drawsOnScreen = true
     var showsInMenuBar = true
+    /// Off until asked for: whatever runs as this user could then record and read the history.
+    var allowsCommandLine = false
+    /// The coding agents whose hooks are answered.
+    var agents: [DictationAgent] = []
 
     init() {}
 
@@ -137,5 +141,7 @@ struct DictationOptions: Codable, Equatable, Sendable {
         mouseButton = values.tolerant(.mouseButton, nil)
         drawsOnScreen = values.tolerant(.drawsOnScreen, fallback.drawsOnScreen)
         showsInMenuBar = values.tolerant(.showsInMenuBar, fallback.showsInMenuBar)
+        allowsCommandLine = values.tolerant(.allowsCommandLine, fallback.allowsCommandLine)
+        agents = values.tolerantList(.agents)
     }
 }

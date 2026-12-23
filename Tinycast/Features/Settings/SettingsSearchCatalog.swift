@@ -422,7 +422,10 @@ enum SettingsSearchCatalog {
         .init(.dictationHistory, "Dictation history", keywords: ["past", "recordings", "transcripts"]),
         .init(.dictationHistory, "Transcribe a file", keywords: ["audio", "video", "import"]),
         .init(.dictationHistory, "Keep text", keywords: ["retention", "delete", "privacy"]),
-        .init(.dictationHistory, "Keep recordings", keywords: ["retention", "audio", "delete", "privacy"])
+        .init(.dictationHistory, "Keep recordings", keywords: ["retention", "audio", "delete", "privacy"]),
+        .init(
+            .dictationIntegrations, "Command-line tool",
+            keywords: ["cli", "terminal", "mcp", "agent", "claude", "codex", "cursor", "hooks"])
     ]
 
     private static let fullDiskAccessKeywords = ["privacy", "grant", "fda", "Доступ ко всему диску"]

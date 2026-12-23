@@ -332,6 +332,24 @@ final class DictationCoordinator {
         begin(target: currentTarget(), isHandsFree: true)
     }
 
+    /// Records for whoever asks rather than the app in front, and answers nil if nothing came of it.
+    func words(in profile: DictationProfile? = nil) async -> String? {
+        guard settings.dictationEnabled else { return nil }
+        discardArmed()
+        guard phase == .idle else { return nil }
+        begin(target: nil, isHandsFree: true, profile: profile, isRequested: true)
+        guard let session else { return nil }
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                session.receiver = { continuation.resume(returning: $0) }
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in
+                if self?.session === session { self?.cancel() }
+            }
+        }
+    }
+
     /// A mode's own shortcut starts recording in it, switches to it mid-recording, or finishes.
     func toggle(mode id: UUID) {
         guard settings.dictationEnabled, let profile = library.library.profile(id: id) else { return }
@@ -369,7 +387,7 @@ final class DictationCoordinator {
     }
 
     private func beginDrawing(in session: DictationSession) {
-        guard !session.draws, session.target?.ownEditor == nil else { return }
+        guard !session.draws, !session.isRequested, session.target?.ownEditor == nil else { return }
         session.draws = true
         sketcher?.begin(
             time: { [weak self] in
@@ -386,7 +404,7 @@ final class DictationCoordinator {
 
     private func begin(
         target: InjectionTarget?, isHandsFree: Bool = false, isArmed: Bool = false,
-        profile: DictationProfile? = nil
+        profile: DictationProfile? = nil, isRequested: Bool = false
     ) {
         let bundleID =
             target?.ownEditor == nil ? target?.externalApp?.bundleIdentifier : Bundle.main.bundleIdentifier
@@ -398,7 +416,7 @@ final class DictationCoordinator {
         }
         let session = DictationSession(
             target: target, profile: chosen, choseProfile: profile != nil, isArmed: isArmed,
-            isHandsFree: isHandsFree)
+            isHandsFree: isHandsFree, isRequested: isRequested)
         self.session = session
         phase = .starting
         if !isArmed { confirm(session) }
@@ -660,6 +678,14 @@ final class DictationCoordinator {
         record.fallback = outcome.fallback
         save(record, session: session, samples: samples)
         panel.close()
+        if let receiver = session.receiver {
+            session.receiver = nil
+            reset(cancelTranscription: false)
+            finished()
+            receiver(record.text)
+            explainFailedRewrite(outcome)
+            return
+        }
         guard destination.pastes else {
             copy(assembled)
             reset(cancelTranscription: false)
@@ -794,6 +820,7 @@ final class DictationCoordinator {
     /// A mic belongs to its field: the text goes in there, never to the clipboard.
     private func destination(for session: DictationSession) -> DictationDestination {
         guard field == nil else { return .paste }
+        guard !session.isRequested else { return .copy }
         return switch session.profile.paste {
         case .inherit: settings.dictationDestination
         case .on: settings.dictationDestination.pastes ? settings.dictationDestination : .paste
@@ -916,6 +943,7 @@ final class DictationCoordinator {
         session?.stopListening()
         session?.contextTask?.cancel()
         if session?.draws == true { sketcher?.cancel() }
+        let receiver = session?.receiver
         session = nil
         if cancelTranscription { transcriptionTask?.cancel() }
         startTask = nil
@@ -927,6 +955,7 @@ final class DictationCoordinator {
         panel.state.asksToDiscard = false
         panel.close()
         audioDucker.end()
+        receiver?(nil)
     }
 
     // MARK: Showing what is going on

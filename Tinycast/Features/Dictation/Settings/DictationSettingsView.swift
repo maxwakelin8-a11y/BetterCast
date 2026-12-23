@@ -170,6 +170,7 @@ struct DictationSettingsView: View {
                 DictationOutputSection()
                 DictationWindowSection()
                 DictationHistorySection()
+                DictationIntegrationsSection()
             }
         }
         .formStyle(.grouped)

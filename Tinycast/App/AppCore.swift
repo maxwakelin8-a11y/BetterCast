@@ -125,6 +125,12 @@ final class AppCore {
                 confirmRole: .standard)
         },
         showMessage: { [unowned self] in self.showMessage($0, tone: $1) })
+    @ObservationIgnored private(set) lazy var dictationAgents = DictationAgentCoordinator(
+        dictate: { [dictationCoordinator] in await dictationCoordinator.words() })
+    @ObservationIgnored private lazy var dictationCommands = DictationCommandRunner(
+        dictation: dictationCoordinator, history: dictationHistoryCoordinator, agents: dictationAgents)
+    @ObservationIgnored private lazy var dictationCommandServer = DictationCommandServer(
+        handler: { [dictationCommands] in await dictationCommands.run($0) })
     @ObservationIgnored private(set) lazy var dictationHistoryCoordinator = DictationHistoryCoordinator(
         store: dictationHistory, dictation: dictationCoordinator, activation: activationPolicy,
         showMessage: { [unowned self] in self.showMessage($0, tone: $1) })
@@ -686,12 +692,19 @@ final class AppCore {
         applyDictationControls()
     }
 
-    /// The mouse button and the menu bar item, which come and go with the feature.
+    /// The mouse button, the menu bar item and the command line, which come and go with the feature.
     private func applyDictationControls() {
         let options = dictationLibrary.library.options
         dictationMouse.watch(settings.dictationEnabled ? options.mouseButton : nil)
         dictationHistoryCoordinator.setMenuBarItem(
             visible: settings.dictationEnabled && options.showsInMenuBar, settings: settings)
+        let listens = settings.dictationEnabled && (options.allowsCommandLine || !options.agents.isEmpty)
+        do {
+            try dictationCommandServer.setListening(listens)
+        } catch {
+            showMessage(String(localized: "Couldn't start the command-line tool"), tone: .danger)
+        }
+        if !listens { dictationAgents.dismissAll() }
     }
 
     private func applyDictationLibrary() {
@@ -823,6 +836,7 @@ final class AppCore {
     }
 
     func stopDictationForTermination() async {
+        try? dictationCommandServer.setListening(false)
         if settings.dictationEnabled { dictationCoordinator.prepareForTermination() }
         dictationAudioDucker.restoreImmediately()
         await dictationHistory.drain()

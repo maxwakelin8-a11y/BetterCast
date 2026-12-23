@@ -322,6 +322,9 @@ enum Theme {
         static let dictationHistoryWave: CGFloat = 40
         static let dictationHistoryDrawing: CGFloat = 220
         static let dictationHistoryPrompt: CGFloat = 180
+        static let dictationAgentPanel: CGFloat = 400
+        /// Past this an agent's message scrolls, so the buttons stay on screen.
+        static let dictationAgentPassage: CGFloat = 220
         /// Read-only volume bar geometry used by the HUD.
         static let volumeTrackHeight: CGFloat = 6
         /// Fixed slot for the level readout, sized to the widest string it ever holds.
@@ -616,10 +619,10 @@ enum Theme {
     }
 
     enum Colors {
-        /// Resolves against the window's `effectiveAppearance`, so a token repaints on its own.
         /// Lines drawn on the screen and in its screenshots, which have no light or dark side.
         static let dictationInk = NSColor(srgbRed: 1, green: 0.2, blue: 0.24, alpha: 1)
 
+        /// Resolves against the window's `effectiveAppearance`, so a token repaints on its own.
         static func adaptive(dark: NSColor, light: NSColor) -> Color {
             Color(nsColor: NSColor(name: nil) { $0.isDark ? dark : light })
         }

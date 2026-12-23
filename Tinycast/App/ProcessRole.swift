@@ -5,6 +5,7 @@ nonisolated enum ProcessRole: String, Sendable {
     case main
     case settings
     case colorSampler = "color-sampler"
+    case commandLine = "cli"
 
     static let current: ProcessRole =
         CommandLine.arguments.lazy

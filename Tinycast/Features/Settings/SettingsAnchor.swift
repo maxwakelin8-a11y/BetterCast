@@ -79,6 +79,7 @@ extension SettingsAnchor {
     static let dictationCleanup = Self(tab: .dictation, title: "Text")
     static let dictationOutput = Self(tab: .dictation, title: "Output")
     static let dictationHistory = Self(tab: .dictation, title: "History")
+    static let dictationIntegrations = Self(tab: .dictation, title: "Integrations")
 
     static let fileSearchFileSearch = Self(tab: .fileSearch, title: "File Search")
     static let fileSearchFullDiskAccess = Self(tab: .fileSearch, title: "Full Disk Access")
