@@ -148,8 +148,7 @@ to a process that exits, and the helper (which has no database, clipboard or set
 handed an input path and answers with bounded text down a pipe. Its `thumbnail` mode writes the
 clipboard's downscaled image copies, so a full-size decode stays out of the app unless that fails.
 
-Dictation similarly runs its model adapters in a bundled helper, with bounded in-memory audio and
-text over pipes. The coordinator keeps microphone capture, UI and insertion in Tinycast; the model
+Dictation similarly runs its speech model in a bundled helper, with bounded audio and text over pipes. The coordinator keeps microphone capture, UI and insertion in Tinycast; the model
 store starts the helper on demand and reaps it after the selected idle delay or a model switch.
 `AppCore` owns the audio ducker and starts volume recovery on every launch, even when Dictation is off.
 
@@ -227,7 +226,7 @@ Tinycast is the main app and the processes it starts, and each of those links to
 | Color sampler         | this executable again, `--role=color-sampler`, with AppKit’s picker | one foreground color selection         |
 | `ClipboardTextHelper` | text recognition and the thumbnail for one clipboard item         | one item                               |
 | `FileIndexHelper`     | the File Search crawl                                             | one crawl                              |
-| BetterCast Dictation    | the dictation model adapters, as a helper app with its own bundle | until the idle delay or a model switch |
+| BetterCast Dictation    | the dictation speech engine, as a helper app with its own bundle | until the idle delay or a model switch |
 | An extension          | one installed extension's commands, never a `ProcessRole`         | until `stop` or the idle delay         |
 
 Three rules decide where new work runs:

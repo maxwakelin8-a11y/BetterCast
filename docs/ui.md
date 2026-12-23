@@ -188,7 +188,8 @@ callout and the Notes switcher, and `menuRow` is deliberately equal to
 `dialogIcon 32` · `hudWidth 200` ·
 `hudHeight 100` · `volumeTrackHeight 6` · `volumeReadout 38`
 
-The opt-in Dictation capsule adds `dictationPanel 144×44`, with 2pt waveform bars separated by 3pt.
+The Dictation window is `dictationPanel 144×44` (Mini), `dictationPanelFull 440×124` with live text and
+`dictationPill 56×16` at rest, with 2pt waveform bars separated by 3pt.
 
 Notes adds `noteWindow 440×180` (opening size on a first run, and the floor), `noteWindowMaxHeight 860`,
 `noteTitlebar 44`, `noteTitleInset 120`, `noteEditorInset 16`, `noteSearchHeight 34`,

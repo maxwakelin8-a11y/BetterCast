@@ -17,7 +17,7 @@ Tinycast's work. If you want the launcher without this dictation, install Tinyca
   bundled; Settings downloads the one you choose. Audio is never uploaded.
 - **Talk from anywhere.** Hold 🌐 to talk, double-tap it to keep recording hands-free, or use a key
   chord or a mouse button.
-- **Modes.** Each has its own rewriting, vocabulary, context and output, and can switch on by itself
+- **Modes.** Each has its own rewriting, context and output, and can switch on by itself
   for an app or website.
 - **Rewriting.** Apple Intelligence on the Mac, or a provider you set up yourself.
 - **Vocabulary, replacements and spoken snippets.**

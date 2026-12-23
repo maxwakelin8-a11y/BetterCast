@@ -51,9 +51,10 @@ The app target builds and embeds `ClipboardTextHelper` under `Contents/Helpers`,
 Build the app scheme to include it; copying only the main executable omits OCR support. The helper's
 executable name stays fixed even when release builds override the app's product name for a channel.
 
-Dictation similarly embeds its Swift/Core ML helper, named `BetterCast Dev Dictation` in Debug and
+Dictation similarly embeds its speech helper, named `BetterCast Dev Dictation` in Debug and
 `BetterCast Dictation` in Release, in an accessory `.app` bundle without a bundled icon. Model weights
-download on demand; none are app resources.
+download on demand; none are app resources. `Packages/SpeechEngine` holds the prebuilt engine it links,
+which `Scripts/build-speech-engine.sh` rebuilds.
 
 ### The dev channel
 

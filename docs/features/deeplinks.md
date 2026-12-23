@@ -57,26 +57,30 @@ Settings shortcut field; only the Settings window sets it.
 
 ## Links
 
-| Link                                        | Does                                                            |
-| ------------------------------------------- | --------------------------------------------------------------- |
-| `bettercast://`                               | Opens the launcher                                              |
-| `bettercast://search?fallbackText=2%2B2`      | Opens the launcher with the text typed                          |
-| `bettercast://command/<slug>`                 | Runs a built-in command                                         |
-| `bettercast://window-command/left-half`       | Runs a window command                                           |
-| `bettercast://system-action/lock-screen`      | Runs a system action                                            |
-| `bettercast://window-size/<uuid>`             | Applies a saved window size                                     |
-| `bettercast://window-size?arguments={…}`      | Applies a size spelled out in the link                          |
-| `bettercast://window-layout/<uuid>`           | Applies a window layout                                         |
-| `bettercast://window-room/<uuid>`             | Enters a room                                                   |
-| `bettercast://quick-action/<uuid>`            | Runs a custom Quick Action                                      |
-| `bettercast://custom-command/<uuid>`          | Runs a custom command                                           |
-| `bettercast://extension-command/<id>/<name>`  | Runs a command declared by the installed extension               |
-| `bettercast://quicklink/<uuid>`               | Opens a quicklink                                               |
-| `bettercast://apple-shortcut/<uuid>`          | Runs an Apple Shortcut                                          |
-| `bettercast://snippet/<percent-encoded path>` | Expands a snippet                                               |
-| `bettercast://note/<file name>`               | Opens that note                                                 |
-| `bettercast://chat/<uuid>`                    | Opens that saved chat in the AI Chat window                     |
-| `bettercast://settings/<tab>`                 | Opens Settings on a tab (`SettingsTab.slug`)                    |
+| Link                                          | Does                                               |
+| --------------------------------------------- | -------------------------------------------------- |
+| `bettercast://`                               | Opens the launcher                                 |
+| `bettercast://search?fallbackText=2%2B2`      | Opens the launcher with the text typed             |
+| `bettercast://command/<slug>`                 | Runs a built-in command                            |
+| `bettercast://window-command/left-half`       | Runs a window command                              |
+| `bettercast://system-action/lock-screen`      | Runs a system action                               |
+| `bettercast://window-size/<uuid>`             | Applies a saved window size                        |
+| `bettercast://window-size?arguments={…}`      | Applies a size spelled out in the link             |
+| `bettercast://window-layout/<uuid>`           | Applies a window layout                            |
+| `bettercast://window-room/<uuid>`             | Enters a room                                      |
+| `bettercast://quick-action/<uuid>`            | Runs a custom Quick Action                         |
+| `bettercast://custom-command/<uuid>`          | Runs a custom command                              |
+| `bettercast://extension-command/<id>/<name>`  | Runs a command declared by the installed extension |
+| `bettercast://quicklink/<uuid>`               | Opens a quicklink                                  |
+| `bettercast://apple-shortcut/<uuid>`          | Runs an Apple Shortcut                             |
+| `bettercast://snippet/<percent-encoded path>` | Expands a snippet                                  |
+| `bettercast://note/<file name>`               | Opens that note                                    |
+| `bettercast://chat/<uuid>`                    | Opens that saved chat in the AI Chat window        |
+| `bettercast://record`                         | Starts a dictation, or finishes the one running    |
+| `bettercast://record/start`, `…/stop`         | Starts or finishes a dictation                     |
+| `bettercast://mode?key=<name or uuid>`        | Changes the dictation mode                         |
+| `bettercast://history`                        | Opens the dictation history                        |
+| `bettercast://settings/<tab>`                 | Opens Settings on a tab (`SettingsTab.slug`)       |
 
 A row's path is its `AppEntry.id` with the first `:` turned into `/`: `command:clipboard-history`
 becomes `bettercast://command/clipboard-history`. Built-in commands use their `CommandID` slug. Quick
@@ -150,7 +154,7 @@ so a new command fails to build until it is classed:
   screens, Settings, notes, chats, the create commands, Quick AI.
 - **Always asks**: window commands and sizes, layouts, rooms, system actions, quicklinks, snippets,
   custom and extension commands, Apple Shortcuts, custom Quick Actions, the AI text actions,
-  Paste Sequentially, Open Camera, the meeting commands, Capture Window Layout and the two
+  Paste Sequentially, starting or finishing a dictation, Open Camera, the meeting commands, Capture Window Layout and the two
   commands that act on the current room.
 
 Input always asks because a page chose it: typed into the launcher it is one Return from a fallback
