@@ -67,9 +67,3 @@ struct SystemPromptEditor: View {
     /// The text container's line-fragment padding, which is where `TextEditor` starts its own text.
     private static let textInset: CGFloat = 5
 }
-
-extension String {
-    fileprivate var isBlank: Bool {
-        trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-}
