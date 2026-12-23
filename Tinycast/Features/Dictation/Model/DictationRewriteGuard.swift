@@ -14,8 +14,10 @@ struct DictationRewriteGuard: Sendable {
     /// The most of the result that may be words nobody said; nil trusts the model to write.
     private let maximumNew: Double?
     private let minimumKept: Double
+    private let keepsWording: Bool
 
     init(profile: DictationProfile, edits: Bool) {
+        keepsWording = profile.keepsWording && profile.polish != .heavy && profile.tone != .formal
         switch profile.preset {
         case _ where edits: (maximumNew, minimumKept) = (nil, 0)
         case .voiceToText: (maximumNew, minimumKept) = (0.1, 0.8)
@@ -37,6 +39,7 @@ struct DictationRewriteGuard: Sendable {
         let said = Self.words(transcript)
         let written = Self.words(text)
         if Self.changesNumbers(said: said, written: written) { return .rejected(.numbers) }
+        if keepsWording, Self.opensWithNewWords(said: said, written: written) { return .rejected(.invented) }
         let saidContent = said.filter(Self.carriesMeaning)
         let writtenContent = written.filter(Self.carriesMeaning)
         guard !saidContent.isEmpty else { return .accepted(text) }
@@ -117,6 +120,15 @@ struct DictationRewriteGuard: Sendable {
         let heard = said.flatMap { $0.split(whereSeparator: { !$0.isNumber }) }.joined(separator: " ")
         let digits = Set(written.flatMap { $0.split(whereSeparator: { !$0.isNumber }) }.map(String.init))
         return digits.contains { !heard.contains($0) }
+    }
+
+    /// A model playing a part it was only asked to write down puts its own words first.
+    private static func opensWithNewWords(said: [String], written: [String]) -> Bool {
+        let opening = written.prefix(2)
+        return opening.count == 2
+            && opening.allSatisfy { word in
+                !word.contains(where: \.isNumber) && !said.contains { same($0, word) }
+            }
     }
 
     private static let empty: Set<String> = [
