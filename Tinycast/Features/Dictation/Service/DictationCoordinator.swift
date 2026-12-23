@@ -97,9 +97,9 @@ final class DictationCoordinator {
         self.copyText =
             copyText ?? { text in
                 if library.library.options.keepsOutOfClipboardHistory {
-                    _ = Paster.copyString(text)
+                    Paster.copyString(text)
                 } else {
-                    _ = Paster.copyPlainText(text)
+                    Paster.copyPlainText(text)
                 }
             }
         self.copyDrawings =

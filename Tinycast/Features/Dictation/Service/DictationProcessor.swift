@@ -261,7 +261,7 @@ extension AIModelSelection {
         case .appleIntelligence: "Apple Intelligence"
         case .codex(let model, _), .claude(let model, _), .grok(let model, _), .openCode(let model, _),
             .cursor(let model, _):
-            model ?? String(localized: "Default model")
+            model
         case .api(_, let model, _): model
         }
     }
