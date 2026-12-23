@@ -41,8 +41,8 @@ enum DictationExport: String, CaseIterable, Sendable {
 
     static func stamp(_ date: Date) -> String {
         date.formatted(
-            .iso8601.year().month().day().dateTimeSeparator(.space).time(includingFractionalSeconds: false)
-                .timeZone(separator: .omitted))
+            Date.ISO8601FormatStyle(timeZone: .current)
+                .year().month().day().dateTimeSeparator(.space).time(includingFractionalSeconds: false))
     }
 
     private static func csv(_ records: [DictationRecord]) -> String {

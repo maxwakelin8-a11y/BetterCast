@@ -405,6 +405,7 @@ extension JSONValue {
         switch self {
         case .string(let text): text
         case .null: "null"
+        case .array(let items): items.isEmpty ? "none" : items.map(\.commandText).joined(separator: ", ")
         default: (try? DictationExport.json(self).trimmingCharacters(in: .newlines)) ?? ""
         }
     }

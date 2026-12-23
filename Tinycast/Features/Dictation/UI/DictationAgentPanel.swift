@@ -156,7 +156,7 @@ struct DictationAgentView: View {
 
     private func passage(_ text: String, isCode: Bool) -> some View {
         ScrollView {
-            Text(verbatim: text)
+            Text(isCode ? AttributedString(text) : styled(text))
                 .font(isCode ? .callout.monospaced() : .body)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,6 +164,13 @@ struct DictationAgentView: View {
         .scrollBounceBehavior(.basedOnSize)
         .frame(maxHeight: Theme.Size.dictationAgentPassage)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func styled(_ markdown: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(
+            interpretedSyntax: .inlineOnlyPreservingWhitespace,
+            failurePolicy: .returnPartiallyParsedIfPossible)
+        return (try? AttributedString(markdown: markdown, options: options)) ?? AttributedString(markdown)
     }
 
     private func choices(_ question: DictationAgentPrompt.Question) -> some View {
@@ -226,8 +233,9 @@ struct DictationAgentView: View {
                 Button("Deny", action: agents.deny)
                     .buttonStyle(ModalActionButtonStyle(role: .cancel))
                 if canAlwaysAllow {
-                    Button("Always Allow") { agents.allow(always: true) }
+                    Button("Always") { agents.allow(always: true) }
                         .buttonStyle(ModalActionButtonStyle(role: .standard))
+                        .help("Always Allow")
                 }
                 Button("Allow") { agents.allow() }
                     .buttonStyle(ModalActionButtonStyle(role: .primary))
