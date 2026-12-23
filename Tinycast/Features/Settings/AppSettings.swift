@@ -423,10 +423,6 @@ final class AppSettings {
         didSet { defaults.set(dictationIdleRelease.rawValue, forKey: Key.dictationIdleRelease.rawValue) }
     }
 
-    var dictationLanguage: String? {
-        didSet { defaults.set(dictationLanguage, forKey: Key.dictationLanguage.rawValue) }
-    }
-
     var notesRendersMarkdown: Bool {
         didSet { defaults.set(notesRendersMarkdown, forKey: Key.notesRendersMarkdown.rawValue) }
     }
@@ -840,7 +836,6 @@ final class AppSettings {
         case .dictationLiveInsertion: adopt(\.dictationLiveInsertion, from: stored)
         case .dictationPlaysSounds: adopt(\.dictationPlaysSounds, from: stored)
         case .dictationIdleRelease: adopt(\.dictationIdleRelease, from: stored)
-        case .dictationLanguage: adopt(\.dictationLanguage, from: stored)
         case .supportReminders: adopt(\.supportRemindersEnabled, from: stored)
         case .settingsFileEnabled: adopt(\.settingsFileEnabled, from: stored)
         case .iCloudSyncEnabled: adopt(\.iCloudSyncEnabled, from: stored)
@@ -1003,7 +998,7 @@ final class AppSettings {
             .flatMap(DictationMode.init) ?? .toggle
         dictationModel =
             defaults.string(forKey: Key.dictationModel.rawValue)
-            .flatMap(DictationModel.init) ?? .redux
+            .flatMap(DictationModel.init) ?? .cohere
         dictationMicrophone = defaults.string(forKey: Key.dictationMicrophone.rawValue)
         dictationDestination =
             defaults.string(forKey: Key.dictationDestination.rawValue)
@@ -1019,9 +1014,6 @@ final class AppSettings {
             defaults.object(forKey: Key.dictationIdleRelease.rawValue)
             .flatMap { $0 as? Int }
             .flatMap(DictationIdleRelease.init(rawValue:)) ?? .oneMinute
-        dictationLanguage =
-            defaults.string(forKey: Key.dictationLanguage.rawValue)
-            .flatMap(DictationLanguage.init(rawValue:))?.rawValue
         notesRendersMarkdown =
             defaults.object(forKey: Key.notesRendersMarkdown.rawValue) == nil
             || defaults.bool(forKey: Key.notesRendersMarkdown.rawValue)

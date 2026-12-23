@@ -1,70 +1,29 @@
 import Foundation
 
 public enum DictationModel: String, CaseIterable, Identifiable, Codable, Sendable {
-    public struct ParakeetConfiguration: Sendable {
-        public let joint: String
-        public let blankToken: Int
-        public let encoderUsesGPU: Bool
-    }
-    public enum Family: String, CaseIterable, Identifiable, Sendable {
-        case parakeet = "Parakeet", qwen = "Qwen"
-        public var id: Self { self }
-    }
-    case redux
-    case ultra
-    case qwenSmall = "qwen-0.6b"
-    case qwenLarge = "qwen-1.7b"
+    case cohere = "cohere-transcribe-2"
+    case cohereNano = "cohere-transcribe-2-nano"
 
     public var id: Self { self }
-    public var family: Family {
+    public var folderName: String { rawValue }
+    public var approximateInstalledMegabytes: Int { self == .cohere ? 1405 : 335 }
+    public var weights: String {
         switch self {
-        case .ultra, .redux: .parakeet
-        case .qwenSmall, .qwenLarge: .qwen
+        case .cohere: "cohere-transcribe-2.0-Q4_K_M.gguf"
+        case .cohereNano: "cohere-transcribe-2.0-nano-Q4_K_M.gguf"
         }
     }
-    public var isQwen: Bool { family == .qwen }
-    public var parakeetConfiguration: ParakeetConfiguration? {
-        switch self {
-        case .ultra, .redux:
-            .init(joint: "JointDecisionv3", blankToken: 8192, encoderUsesGPU: self == .redux)
-        case .qwenSmall, .qwenLarge: nil
-        }
-    }
-    public var folderName: String { isQwen ? rawValue : "parakeet-\(rawValue)" }
-    public var approximateInstalledMegabytes: Int {
-        switch self {
-        case .ultra: 632
-        case .redux: 220
-        case .qwenSmall: 940
-        case .qwenLarge: 2352
-        }
-    }
-
-    public var components: Set<String> {
-        if isQwen { return ["encoder.mlmodelc", "decoder.mlmodelc", "embedding.mlmodelc", "config.json"] }
-        guard let configuration = parakeetConfiguration else { return [] }
-        return [
-            "Preprocessor.mlmodelc", "Encoder.mlmodelc", "Decoder.mlmodelc",
-            configuration.joint + ".mlmodelc", "parakeet_vocab.json"
-        ]
-    }
-
-    public var requiredFiles: Set<String> { components.union(isQwen ? ["vocab.json", "merges.txt"] : []) }
-
+    public var requiredFiles: Set<String> { [weights] }
     public var repository: String {
         switch self {
-        case .ultra, .redux: "FluidInference/\(folderName)-coreml"
-        case .qwenSmall: "UniMocha/Qwen3-ASR-0.6B-CoreML-INT8"
-        case .qwenLarge: "UniMocha/Qwen3-ASR-1.7B-CoreML-INT8"
+        case .cohere: "handy-computer/cohere-transcribe-2.0-gguf"
+        case .cohereNano: "handy-computer/cohere-transcribe-2.0-nano-gguf"
         }
     }
-
     public var revision: String {
         switch self {
-        case .ultra: "95eaa59a39d4394f047a4dc5cce480388a60d1b6"
-        case .redux: "8c5ef97a29cd120dc76b354b3f22b7fec3b486f9"
-        case .qwenSmall: "27b7a26835d7c2cd1cf774b4c490eb5519ca71a0"
-        case .qwenLarge: "06312fbac1383cd22e1000c28b017634e03251a2"
+        case .cohere: "c5ee570b152bafdede71a08da15a10526d889209"
+        case .cohereNano: "e964315c3683c5c767418452ccce0819f455ac11"
         }
     }
 }

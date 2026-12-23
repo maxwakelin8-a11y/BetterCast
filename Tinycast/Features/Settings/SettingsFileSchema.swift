@@ -118,11 +118,6 @@ enum SettingsFileSchema {
         case .dictationAdaptsCapitalization: return bind(settings, \.dictationAdaptsCapitalization)
         case .dictationLiveInsertion: return bind(settings, \.dictationLiveInsertion)
         case .dictationIdleRelease: return bind(settings, \.dictationIdleRelease)
-        case .dictationLanguage:
-            return bind(settings, \.dictationLanguage) { language in
-                guard let language else { return .some(nil) }
-                return DictationLanguage(rawValue: language) == nil ? nil : .some(language)
-            }
         case .snippetsShowInLauncher: return bind(settings, \.snippetsShowInLauncher)
         case .snippetsFolder: return bind(settings, \.snippetsFolder, accept: folder)
         case .snippetDefaultAction: return bind(settings, \.snippetDefaultAction)

@@ -33,9 +33,9 @@ final class DictationWorker: Sendable {
     func transcribe(
         _ samples: [Float], request: DictationWire.Request,
         onReady: @escaping @MainActor @Sendable () -> Void
-    ) async throws -> String {
+    ) async throws -> DictationTranscript {
         try Task.checkCancellation()
-        guard samples.count == request.sampleCount, (1...DictationWire.maximumSamples).contains(samples.count)
+        guard samples.count == request.sampleCount, (0...DictationWire.maximumSamples).contains(samples.count)
         else {
             throw DictationWire.Failure.unavailable
         }
@@ -62,6 +62,7 @@ final class DictationWorker: Sendable {
                             throw DictationWire.Failure.unavailable
                         }
                         continuation.yield(ready)
+                        guard !samples.isEmpty else { continuation.finish(); return }
                         try samples.withUnsafeBytes { try self.input.write(contentsOf: $0) }
                         guard
                             let result = try PipeFraming.read(
@@ -79,14 +80,14 @@ final class DictationWorker: Sendable {
                     }
                 }
             }
-            var text: String?
+            var transcript = samples.isEmpty ? DictationTranscript("") : nil
             for try await response in responses {
                 if response.status == .ready { await onReady() }
-                if response.status == .result { text = response.text }
+                if response.status == .result { transcript = response.transcript }
             }
             try Task.checkCancellation()
-            guard let text else { throw DictationWire.Failure.unavailable }
-            return text
+            guard let transcript else { throw DictationWire.Failure.unavailable }
+            return transcript
         } onCancel: {
             self.terminate()
         }

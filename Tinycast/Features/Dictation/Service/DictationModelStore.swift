@@ -128,8 +128,9 @@ final class DictationModelStore {
     }
 
     func transcribe(
-        _ samples: [Float], model: DictationModel, language: String? = nil
-    ) async throws -> String {
+        _ samples: [Float], model: DictationModel, style: DictationWire.Style = .verbatim,
+        timed: Bool = false
+    ) async throws -> DictationTranscript {
         try Task.checkCancellation()
         guard !transcribing, removing != model else { throw Failure.busy }
         guard isInstalled(model) else { throw Failure.notInstalled }
@@ -144,16 +145,21 @@ final class DictationModelStore {
             self.worker = worker
             let request = DictationWire.Request(
                 id: UUID(), model: model, directory: directory(for: model),
-                sampleCount: samples.count, language: model.isQwen ? language : nil)
-            let text = try await worker.transcribe(samples, request: request) { [weak self] in
+                sampleCount: samples.count, style: style, timed: timed)
+            return try await worker.transcribe(samples, request: request) { [weak self] in
                 guard let self, self.worker === worker, self.transcribing else { return }
                 self.loadedModel = model
             }
-            return text.trimmingCharacters(in: .whitespacesAndNewlines)
         } catch {
             await release()
             throw error
         }
+    }
+
+    /// Loads the model while the user is still talking, so the first words don't wait for it.
+    func warmUp(_ model: DictationModel) async {
+        guard loadedModel != model, !transcribing, isInstalled(model) else { return }
+        _ = try? await transcribe([], model: model)
     }
 
     func release() async {

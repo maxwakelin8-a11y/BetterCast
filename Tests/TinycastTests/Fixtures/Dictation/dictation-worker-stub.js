@@ -40,12 +40,13 @@ for (;;) {
     const body = readExactly(header.readUInt32LE());
     if (!body) break;
     const request = JSON.parse(body.toString("utf8"));
-    send({ id: request.id, status: "ready", text: "" });
+    send({ id: request.id, status: "ready" });
     if (MODE === "crash") process.exit(1);
+    if (request.sampleCount === 0) continue;
     if (!readExactly(request.sampleCount * 4)) break;
     if (MODE === "wait") {
         readExactly(1);
         break;
     }
-    send({ id: request.id, status: "result", text: request.model });
+    send({ id: request.id, status: "result", transcript: { text: request.model, segments: [] } });
 }

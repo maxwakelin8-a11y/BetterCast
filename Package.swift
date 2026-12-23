@@ -13,6 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "Packages/CalculatorEngine"),
+        .package(path: "Packages/SpeechEngine"),
         .package(path: "Packages/SyntaxHighlighting")
     ],
     targets: [
@@ -38,7 +39,10 @@ let package = Package(
         .executableTarget(
             name: "FileIndexHelper", dependencies: ["FileIndexing"], path: "Helpers/FileIndexHelper"),
         .executableTarget(
-            name: "DictationHelper", dependencies: ["DictationCore", "ProcessIO"],
+            name: "DictationHelper",
+            dependencies: [
+                "DictationCore", "ProcessIO", .product(name: "CTranscribe", package: "SpeechEngine")
+            ],
             path: "Helpers/DictationHelper", exclude: ["Info.plist"]),
         .testTarget(
             name: "TinycastTests",

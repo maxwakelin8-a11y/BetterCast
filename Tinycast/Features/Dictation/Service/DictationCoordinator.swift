@@ -5,7 +5,8 @@ import DictationCore
 @MainActor
 @Observable
 final class DictationCoordinator {
-    typealias Transcribe = @MainActor ([Float], DictationModel, String?) async throws -> String
+    typealias Transcribe =
+        @MainActor ([Float], DictationModel, DictationWire.Style, Bool) async throws -> DictationTranscript
 
     private enum Phase { case idle, starting, listening, transcribing, stopping }
 
@@ -61,7 +62,7 @@ final class DictationCoordinator {
         self.capture = capture
         self.cues = cues
         self.panel = panel
-        self.transcribe = transcribe ?? models.transcribe
+        self.transcribe = transcribe ?? { try await models.transcribe($0, model: $1, style: $2, timed: $3) }
         self.currentTarget = currentTarget
         self.copyText = copyText
         self.wait = wait
@@ -237,7 +238,6 @@ final class DictationCoordinator {
         pendingLive?.cancel()
         let current = token
         let model = settings.dictationModel
-        let language = settings.dictationLanguage
         transcriptionTask = Task { [weak self] in
             guard let self else { return }
             await pendingLive?.value
@@ -257,7 +257,7 @@ final class DictationCoordinator {
                 return
             }
             do {
-                let transcript = try await transcribe(tail, model, language)
+                let transcript = try await transcribe(tail, model, .clean, false).text
                 guard token == current else { return }
                 // A mic belongs to its field: the text goes in there, never to the clipboard.
                 let context = destination.pastes ? insertionContext() : nil
@@ -352,7 +352,8 @@ final class DictationCoordinator {
         let segment = Array(snapshot[overlap..<end])
         do {
             let transcript = try await transcribe(
-                segment, settings.dictationModel, settings.dictationLanguage)
+                segment, settings.dictationModel, .clean, false
+            ).text
             guard token == current else { return }
             liveOffset = end
             let context = insertionContext()

@@ -1,0 +1,9 @@
+module CTranscribe {
+    header "transcribe.h"
+    link "c++"
+    link framework "Accelerate"
+    link framework "Foundation"
+    link framework "Metal"
+    link framework "MetalKit"
+    export *
+}

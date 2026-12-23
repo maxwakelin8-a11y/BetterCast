@@ -59,48 +59,21 @@ extension DictationSuite {
 
         // MARK: Models
 
-        @Test(arguments: [
-            (DictationModel.redux, "parakeet-redux"), (.ultra, "parakeet-ultra"),
-            (.qwenSmall, "qwen-0.6b"), (.qwenLarge, "qwen-1.7b")
-        ])
-        func modelInstallsUnderItsOwnFolder(_ model: DictationModel, _ folder: String) {
-            #expect(model.folderName == folder)
-        }
-
-        @Test(arguments: [
-            (DictationModel.redux, "Parakeet", "Redux"), (.ultra, "Parakeet", "Ultra"),
-            (.qwenSmall, "Qwen", "0.6B"), (.qwenLarge, "Qwen", "1.7B")
-        ])
-        func engineAndModelPickersShowTheirOwnLabels(
-            _ model: DictationModel, _ engine: String, _ variant: String
-        ) {
-            #expect(model.family.rawValue == engine)
-            #expect(model.variantTitle == variant)
-        }
-
-        @Test(arguments: DictationModel.Family.allCases)
-        func everyEngineOffersAModel(_ family: DictationModel.Family) {
-            #expect(DictationModel.allCases.contains { $0.family == family })
-        }
-
         @Test(arguments: DictationModel.allCases)
         func installationMetadataIsComplete(_ model: DictationModel) {
-            #expect(!model.components.isEmpty)
+            #expect(model.requiredFiles == [model.weights])
             #expect(model.revision.count == 40)
-            #expect(model.requiredFiles.isSuperset(of: model.components))
         }
 
-        @Test(arguments: DictationModel.allCases)
-        func parakeetDownloadAndInferenceAgree(_ model: DictationModel) throws {
-            guard !model.isQwen else {
-                #expect(model.parakeetConfiguration == nil)
-                return
+        @Test func timedWordsBecomeSentences() {
+            let words = ["Hello", " there.", " ", "How", "are you"].enumerated().map { index, text in
+                DictationTranscript.Segment(start: Double(index), end: Double(index) + 0.5, text: text)
             }
-            let configuration = try #require(model.parakeetConfiguration)
-            #expect(model.family == .parakeet)
-            #expect(configuration.blankToken == 8192)
-            #expect(configuration.encoderUsesGPU == (model == .redux))
-            #expect(model.components.contains(configuration.joint + ".mlmodelc"))
+            #expect(
+                DictationTranscript.sentences(from: words) == [
+                    .init(start: 0, end: 1.5, text: "Hello there."),
+                    .init(start: 3, end: 4.5, text: "How are you")
+                ])
         }
 
         // MARK: Settings
@@ -115,15 +88,6 @@ extension DictationSuite {
         ])
         func idleReleaseTitleIsLocalized(_ release: DictationIdleRelease, _ locale: String, _ title: String) {
             #expect(release.title(locale: Locale(identifier: locale)) == title)
-        }
-
-        @Test(arguments: [("en_US", "English"), ("de_DE", "Englisch")])
-        func languageNameIsLocalized(_ locale: String, _ name: String) {
-            #expect(DictationLanguage.english.displayName(locale: Locale(identifier: locale)) == name)
-        }
-
-        @Test func languagePersistsUnderItsEnglishName() {
-            #expect(DictationLanguage.english.rawValue == "English")
         }
     }
 }

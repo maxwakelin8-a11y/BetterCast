@@ -318,14 +318,14 @@ extension DictationSuite {
                 let settings = AppSettings(defaults: prefs.defaults, domain: prefs.name)
                 settings.dictationEnabled = true
                 settings.dictationMode = .toggle
-                settings.dictationModel = .redux
+                settings.dictationModel = .cohere
                 settings.dictationDestination = .copy
                 settings.dictationAdaptsCapitalization = true
                 settings.dictationPlaysSounds = true
                 settings.dictationLiveInsertion = false
                 self.settings = settings
 
-                let model = DictationModel.redux
+                let model = DictationModel.cohere
                 let installation = files.url.appending(path: model.folderName, directoryHint: .isDirectory)
                 try FileManager.default.createDirectory(at: installation, withIntermediateDirectories: true)
                 for file in model.requiredFiles { try Data().write(to: installation.appending(path: file)) }
@@ -345,7 +345,7 @@ extension DictationSuite {
                     hotKeys: HotKeyManager(defaults: prefs.defaults, center: FakeHotKeyCenter()),
                     models: models,
                     injector: injector, audioDucker: output, capture: capture, cues: sounds, panel: panel,
-                    transcribe: { _, _, _ in await transcriber.request() },
+                    transcribe: { _, _, _, _ in DictationTranscript(await transcriber.request()) },
                     currentTarget: { nil }, copyText: { output.copies.append($0) }, wait: clock.suspend,
                     confirmEnable: { false }, showMessage: { message, _ in output.messages.append(message) })
             }

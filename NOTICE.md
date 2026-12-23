@@ -8,21 +8,19 @@ also redistributes the third-party material recorded below, under the terms stat
 The Weather widget rounds and formats [MET Norway forecasts](https://api.met.no/weatherapi/locationforecast/2.0/documentation)
 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+## Dictation speech engine
+
+`Packages/SpeechEngine` is a build of [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp)
+and the [ggml](https://github.com/ggml-org/ggml) library it includes, both under the MIT licence.
+Its text is in [Packages/SpeechEngine/LICENSE](Packages/SpeechEngine/LICENSE).
+
 ## Dictation model resources
 
-Tinycast's dictation code uses Apple's frameworks only. No speech model is bundled with the app.
-Optional downloads use Moondream's Parakeet Ultra and Redux, derived from NVIDIA Parakeet
-(CC BY 4.0), and Qwen3-ASR (Apache 2.0).
-Parakeet Core ML conversions are provided by FluidInference; Qwen conversions by UniMocha.
-Qwen's tokenizer resources come from Qwen/Qwen3-ASR-0.6B. The Apache 2.0 licence follows.
+No speech model is bundled with the app. Optional downloads are 4-bit GGUF conversions of Cohere
+Transcribe 2 and Cohere Transcribe 2 Nano, both under Apache 2.0. The licence follows.
 
-- https://huggingface.co/moondream/parakeet-ultra
-- https://huggingface.co/moondream/parakeet-redux
-- https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
-- https://huggingface.co/FluidInference/parakeet-ultra-coreml
-- https://huggingface.co/FluidInference/parakeet-redux-coreml
-- https://huggingface.co/Qwen/Qwen3-ASR-0.6B
-- https://huggingface.co/Qwen/Qwen3-ASR-1.7B
+- https://huggingface.co/handy-computer/cohere-transcribe-2.0-gguf
+- https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf
 
 ```
                                  Apache License

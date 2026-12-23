@@ -94,8 +94,6 @@ extension SettingsSuite {
                 key: "dictation-model-installed", source: "Installed",
                 overrides: installed.merging(["fr": "Installé"]) { $1 }),
             ContextualLabel(
-                key: "dictation-language-auto", source: "Auto", overrides: ["fr": "Détection automatique"]),
-            ContextualLabel(
                 key: "ai-installed-tools", source: "Installed",
                 overrides: installed.merging(["fr": "Outils installés"]) { $1 }),
             ContextualLabel(key: "window-position-center", source: "Center", overrides: ["fr": "Centre"]),

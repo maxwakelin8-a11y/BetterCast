@@ -26,7 +26,7 @@ extension DictationSuite {
                     let text = try await worker.transcribe(samples, request: request(model, samples)) {
                         ready()
                     }
-                    #expect(text == model.rawValue)
+                    #expect(text == DictationTranscript(model.rawValue))
                 }
             }
             await worker.stop()
@@ -38,7 +38,7 @@ extension DictationSuite {
             let worker = try await stubWorker(mode: "crash")
             let samples = [Float](repeating: 0, count: 1_000_000)
             await #expect(throws: (any Error).self) {
-                _ = try await worker.transcribe(samples, request: request(.ultra, samples)) {}
+                _ = try await worker.transcribe(samples, request: request(.cohereNano, samples)) {}
             }
             await worker.stop()
         }
@@ -48,7 +48,7 @@ extension DictationSuite {
             let samples = [Float](repeating: 0, count: 1_000_000)
             let (ready, readiness) = AsyncStream.makeStream(of: Void.self)
             let transcription = Task {
-                try await worker.transcribe(samples, request: request(.ultra, samples)) {
+                try await worker.transcribe(samples, request: request(.cohereNano, samples)) {
                     readiness.yield()
                 }
             }
@@ -59,20 +59,29 @@ extension DictationSuite {
             await worker.stop()
         }
 
+        @Test func aRequestWithoutSamplesOnlyLoadsTheModel() async throws {
+            let worker = try await stubWorker()
+            let transcript = try await worker.transcribe([], request: request(.cohere, [])) {}
+            #expect(transcript == DictationTranscript(""))
+            let next = try await worker.transcribe([0], request: request(.cohereNano, [0])) {}
+            #expect(next.text == DictationModel.cohereNano.rawValue)
+            await worker.stop()
+        }
+
         // MARK: Model store
 
         @MainActor
         @Test func installedModelsAndTheirSizeComeFromTheirFiles() async throws {
             let (store, _) = try await installedStore()
             #expect(store.installedModels == Set(DictationModel.allCases))
-            #expect(await store.installedSize(.redux) == Int64(DictationModel.redux.requiredFiles.count))
+            #expect(await store.installedSize(.cohere) == Int64(DictationModel.cohere.requiredFiles.count))
             await store.stop()
         }
 
         @MainActor
         @Test func aTranscriptionCancelledBeforeItStartsLaunchesNoWorker() async throws {
             let (store, workers) = try await installedStore()
-            let cancelled = Task { try await store.transcribe([0], model: .redux) }
+            let cancelled = Task { try await store.transcribe([0], model: .cohere) }
             cancelled.cancel()
             await #expect(throws: CancellationError.self) { _ = try await cancelled.value }
             #expect(workers.count == 0)
@@ -84,8 +93,8 @@ extension DictationSuite {
         @MainActor
         @Test func theStoreReusesItsWorkerAndReplacesItOnASwitch() async throws {
             let (store, workers) = try await installedStore()
-            for model in [DictationModel.redux, .redux, .ultra] {
-                #expect(try await store.transcribe([0], model: model) == model.rawValue)
+            for model in [DictationModel.cohere, .cohere, .cohereNano] {
+                #expect(try await store.transcribe([0], model: model).text == model.rawValue)
                 #expect(store.loadedModel == model)
                 #expect(!store.transcribing)
             }
@@ -96,12 +105,12 @@ extension DictationSuite {
         @MainActor
         @Test func deletingTheLoadedModelReleasesItsWorkerAndFiles() async throws {
             let (store, _) = try await installedStore()
-            _ = try await store.transcribe([0], model: .ultra)
-            try await store.delete(.ultra)
+            _ = try await store.transcribe([0], model: .cohereNano)
+            try await store.delete(.cohereNano)
             #expect(store.loadedModel == nil)
             #expect(store.removing == nil)
-            #expect(!store.isInstalled(.ultra))
-            let folder = scratch.url.appending(path: "models/\(DictationModel.ultra.folderName)")
+            #expect(!store.isInstalled(.cohereNano))
+            let folder = scratch.url.appending(path: "models/\(DictationModel.cohereNano.folderName)")
             #expect(!FileManager.default.fileExists(atPath: folder.path))
             await store.stop()
         }
@@ -112,7 +121,7 @@ extension DictationSuite {
             let held = await HeldDownload(into: downloads)
             let progress = try #require(held.firstProgress)
             #expect(progress.received == 1024)
-            #expect(progress.total == DownloadFixture.size(of: .redux))
+            #expect(progress.total == DownloadFixture.size(of: .cohere))
             await held.cancel()
         }
 
@@ -121,7 +130,7 @@ extension DictationSuite {
             try #require(held.firstProgress != nil)
             let staging = try contents(of: downloads)
             await #expect(throws: DictationWire.Failure.busy) {
-                try await DownloadFixture.download(.qwenSmall, into: downloads, mode: .plain)
+                try await DownloadFixture.download(.cohereNano, into: downloads, mode: .plain)
             }
             #expect(try contents(of: downloads) == staging)
             await held.cancel()
@@ -148,10 +157,10 @@ extension DictationSuite {
             let held = await HeldDownload(into: downloads)
             try #require(held.firstProgress != nil)
             let other = scratch.url.appending(path: "other-channel", directoryHint: .isDirectory)
-            try await DownloadFixture.download(.redux, into: other, mode: .plain)
+            try await DownloadFixture.download(.cohere, into: other, mode: .plain)
             #expect(
                 FileManager.default.fileExists(
-                    atPath: other.appending(path: DictationModel.redux.folderName).path))
+                    atPath: other.appending(path: DictationModel.cohere.folderName).path))
             await held.cancel()
         }
 
@@ -180,7 +189,7 @@ extension DictationSuite {
             #expect(try contents(of: downloads) == kept.sorted())
         }
 
-        @Test(arguments: [DictationModel.redux, .qwenSmall])
+        @Test(arguments: [DictationModel.cohere, .cohereNano])
         func progressRisesToTheCombinedSizeAndTheModelInstallsWhole(_ model: DictationModel) async throws {
             let events = Mutex<[(received: Int64, total: Int64)]>([])
             try await DownloadFixture.download(model, into: downloads, mode: .plain) { received, total in
@@ -192,13 +201,12 @@ extension DictationSuite {
             #expect(progress.last?.received == expected)
             #expect(progress.allSatisfy { $0.total == expected && $0.received <= expected })
             #expect(zip(progress, progress.dropFirst()).allSatisfy { $0.received <= $1.received })
-            #expect(progress.contains { $0.received > 0 && $0.received < expected })
             #expect(try contents(of: downloads) == [".download-lock", model.folderName])
         }
 
         @Test func aChecksumMismatchInstallsNothing() async throws {
             let error = await #expect(throws: URLError.self) {
-                try await DownloadFixture.download(.redux, into: downloads, mode: .corrupt)
+                try await DownloadFixture.download(.cohere, into: downloads, mode: .corrupt)
             }
             #expect(error?.code == .badServerResponse)
             #expect(try contents(of: downloads) == [".download-lock"])
@@ -217,7 +225,7 @@ extension DictationSuite {
         private func request(_ model: DictationModel, _ samples: [Float]) -> DictationWire.Request {
             DictationWire.Request(
                 id: UUID(), model: model, directory: URL(filePath: "/tmp/models"),
-                sampleCount: samples.count, language: nil)
+                sampleCount: samples.count, style: .clean, timed: false)
         }
 
         @MainActor
@@ -257,7 +265,7 @@ private final class HeldDownload {
         let (progress, reports) = AsyncStream.makeStream(of: (received: Int64, total: Int64).self)
         task = Task {
             defer { reports.finish() }
-            try await DownloadFixture.download(.redux, into: root, mode: .hold) { received, total in
+            try await DownloadFixture.download(.cohere, into: root, mode: .hold) { received, total in
                 if received > 0 { reports.yield((received, total)) }
             }
         }
@@ -326,11 +334,10 @@ private final class DownloadFixture: URLProtocol {
 
     private static let manifest: Data = {
         let checksum = SHA256.hash(data: content).map { String(format: "%02x", $0) }.joined()
-        let names = DictationModel.redux.requiredFiles.union(DictationModel.qwenSmall.requiredFiles)
+        let names = DictationModel.cohere.requiredFiles.union(DictationModel.cohereNano.requiredFiles)
         let files = names.sorted().map { name in
             [
-                "path": name.hasSuffix(".mlmodelc") ? name + "/weights.bin" : name,
-                "type": "file", "size": content.count, "lfs": ["oid": checksum]
+                "path": name, "type": "file", "size": content.count, "lfs": ["oid": checksum]
             ] as [String: Any]
         }
         return (try? JSONSerialization.data(withJSONObject: files)) ?? Data()

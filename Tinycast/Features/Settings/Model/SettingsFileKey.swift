@@ -71,7 +71,6 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case dictationAdaptsCapitalization = "dictation.adaptsCapitalization"
     case dictationLiveInsertion = "dictation.liveInsertion"
     case dictationIdleRelease = "dictation.releaseAfterMinutes"
-    case dictationLanguage = "dictation.language"
     case fileSearchEnabled = "fileSearch.enabled"
     case fileSearchScopes = "fileSearch.scopes"
     case fileSearchIncludesHiddenFiles = "fileSearch.includesHiddenFiles"

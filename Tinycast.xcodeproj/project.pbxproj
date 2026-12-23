@@ -17,6 +17,7 @@
 		734A9EB8A230A44DEA8F8170 /* DictationCore in Frameworks */ = {isa = PBXBuildFile; productRef = A57A2E80A46B7C3D0AA46D58 /* DictationCore */; };
 		9583044B0D2A22B8C2F47B5E /* FileIndexing in Frameworks */ = {isa = PBXBuildFile; productRef = 309DF20801974EB74FA13860 /* FileIndexing */; };
 		9CB6AE756ECD2CB3A976A40E /* $(DICTATION_EXECUTABLE_NAME).app in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = D2B73EEB29DA08853752EBAD /* $(DICTATION_EXECUTABLE_NAME).app */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C0BE2E0000000000000000A3 /* CTranscribe in Frameworks */ = {isa = PBXBuildFile; productRef = C0BE2E0000000000000000A4 /* CTranscribe */; };
 		AF04BEDD1792ACA87B06E32B /* CalculatorEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 9D2EE012483F8D40618B1A07 /* CalculatorEngine */; };
 		FCF4C8F1689558A105FB8F8E /* FileIndexing in Frameworks */ = {isa = PBXBuildFile; productRef = 5ABADF16B7160B6CFE01C9FF /* FileIndexing */; };
 /* End PBXBuildFile section */
@@ -87,6 +88,7 @@
 		C2133DE3A989008016DB2793 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
 		CEE5FA2E56073002C2DA6D6A /* ClipboardTextHelper */ = {isa = PBXFileReference; includeInIndex = 0; path = ClipboardTextHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		D2B73EEB29DA08853752EBAD /* $(DICTATION_EXECUTABLE_NAME).app */ = {isa = PBXFileReference; lastKnownFileType = wrapper.application; name = "$(DICTATION_EXECUTABLE_NAME).app"; path = "$(BUILT_PRODUCTS_DIR)/$(DICTATION_EXECUTABLE_NAME).app"; sourceTree = "<group>"; };
+		C0BE2E0000000000000000A2 /* SpeechEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SpeechEngine; path = Packages/SpeechEngine; sourceTree = SOURCE_ROOT; };
 		EECB603265B6F856A4DD3353 /* CalculatorEngine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = CalculatorEngine; path = Packages/CalculatorEngine; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
@@ -102,15 +104,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				ClipboardTextExtractor.swift,
-			);
-			target = 8E74A379509CDD4697C5C993 /* TinycastTests */;
-		};
-		6431446969E4846C144A295A /* Exceptions for "DictationHelper" folder in "TinycastTests" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				DictationMel.swift,
-				DictationTensor.swift,
-				DictationTokenizer.swift,
 			);
 			target = 8E74A379509CDD4697C5C993 /* TinycastTests */;
 		};
@@ -162,7 +155,6 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				CB1B5C3932D30A5CBD01CBBB /* Exceptions for "DictationHelper" folder in "DictationHelper" target */,
-				6431446969E4846C144A295A /* Exceptions for "DictationHelper" folder in "TinycastTests" target */,
 			);
 			explicitFileTypes = {
 			};
@@ -218,6 +210,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0BE2E0000000000000000A3 /* CTranscribe in Frameworks */,
 				66275B126072B140C7B407B3 /* DictationCore in Frameworks */,
 				6C5A5C8A5F0AA96313149253 /* ProcessIO in Frameworks */,
 			);
@@ -263,6 +256,7 @@
 			isa = PBXGroup;
 			children = (
 				EECB603265B6F856A4DD3353 /* CalculatorEngine */,
+				C0BE2E0000000000000000A2 /* SpeechEngine */,
 				5DFCB83AE3F94B2A763E407C /* SyntaxHighlighting */,
 			);
 			path = Packages;
@@ -380,6 +374,7 @@
 			);
 			name = DictationHelper;
 			packageProductDependencies = (
+				C0BE2E0000000000000000A4 /* CTranscribe */,
 				83AF3621D45285090C0DE0B9 /* DictationCore */,
 				EAC9FD272DB17C4850B1F891 /* ProcessIO */,
 			);
@@ -518,6 +513,7 @@
 			packageReferences = (
 				480294C96F7DACFE96B0DCBF /* XCLocalSwiftPackageReference "." */,
 				457A19181B464AC93A841C60 /* XCLocalSwiftPackageReference "Packages/CalculatorEngine" */,
+				C0BE2E0000000000000000A1 /* XCLocalSwiftPackageReference "Packages/SpeechEngine" */,
 				A1A5FABB99C63F794B300D5E /* XCLocalSwiftPackageReference "Packages/SyntaxHighlighting" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -1227,6 +1223,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/SyntaxHighlighting;
 		};
+		C0BE2E0000000000000000A1 /* XCLocalSwiftPackageReference "Packages/SpeechEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SpeechEngine;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1261,6 +1261,10 @@
 		EAC9FD272DB17C4850B1F891 /* ProcessIO */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ProcessIO;
+		};
+		C0BE2E0000000000000000A4 /* CTranscribe */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CTranscribe;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
