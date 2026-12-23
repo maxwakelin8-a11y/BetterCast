@@ -51,6 +51,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case sendDictation = "command:send-dictation"
     case cancelDictation = "command:cancel-dictation"
     case changeDictationMode = "command:change-dictation-mode"
+    case dictationHistory = "command:dictation-history"
+    case transcribeFile = "command:transcribe-file"
     case settings = "command:settings"
     case about = "command:about"
     case support = "command:support"
@@ -133,6 +135,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .sendDictation: return "Send Dictation"
         case .cancelDictation: return "Cancel Dictation"
         case .changeDictationMode: return "Change Dictation Mode"
+        case .dictationHistory: return "Dictation History"
+        case .transcribeFile: return "Transcribe File"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
         case .support: return "Support Tinycast"
@@ -188,6 +192,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .sendDictation: return "paperplane.fill"
         case .cancelDictation: return "xmark"
         case .changeDictationMode: return "arrow.triangle.2.circlepath"
+        case .dictationHistory: return "clock.arrow.circlepath"
+        case .transcribeFile: return "waveform.badge.plus"
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
         case .support: return "heart.fill"
@@ -198,7 +204,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     var tint: IconTint {
         switch self {
         case .manageWidgets: return SettingsTab.widgets.tint
-        case .dictate, .sendDictation, .cancelDictation, .changeDictationMode:
+        case .dictate, .sendDictation, .cancelDictation, .changeDictationMode, .dictationHistory,
+            .transcribeFile:
             return SettingsTab.dictation.tint
         case .quickAI, .aiChat: return .purple
         case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:

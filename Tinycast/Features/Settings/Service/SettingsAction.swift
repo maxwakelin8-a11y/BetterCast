@@ -34,6 +34,8 @@ enum SettingsAction: Codable, Sendable {
     case removeDictationModel(DictationModel)
     case cancelDictationDownload
     case refreshDictationModels
+    case showDictationHistory
+    case transcribeFiles
     case refreshInstalledAI(InstalledAIKind)
     case installedAILaunchChanged(InstalledAIKind)
     case discardUnsavedMCPServer(UUID)
@@ -45,7 +47,7 @@ enum SettingsAction: Codable, Sendable {
 
     var presentsWindow: Bool {
         switch self {
-        case .showSupport, .showOnboarding: true
+        case .showSupport, .showOnboarding, .showDictationHistory, .transcribeFiles: true
         default: false
         }
     }

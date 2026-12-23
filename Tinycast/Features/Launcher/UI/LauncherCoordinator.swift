@@ -289,6 +289,12 @@ final class LauncherCoordinator {
         case .changeDictationMode:
             dismissPalette()
             core.dictationCoordinator.cycleMode()
+        case .dictationHistory:
+            dismissPalette()
+            core.dictationHistoryCoordinator.show()
+        case .transcribeFile:
+            dismissPalette()
+            core.dictationHistoryCoordinator.chooseFiles()
         case .settings:
             dismissPalette()
             settingsCoordinator.showSettings()

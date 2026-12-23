@@ -69,7 +69,11 @@ extension SettingsTab {
         case .emoji: [.searchEmoji]
         case .calendar:
             [.joinNextMeeting, .mySchedule, .createEvent, .copyMeetingLink, .openInCalendar]
-        case .dictation: [.dictate, .sendDictation, .cancelDictation, .changeDictationMode]
+        case .dictation:
+            [
+                .dictate, .sendDictation, .cancelDictation, .changeDictationMode, .dictationHistory,
+                .transcribeFile
+            ]
         default: []
         }
     }

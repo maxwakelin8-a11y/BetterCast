@@ -245,6 +245,8 @@ final class DeepLinkCoordinator {
                 return reportUnknownLink()
             }
             dictation.selectMode(mode.id)
+        case .history:
+            core.dictationHistoryCoordinator.show()
         case .stop:
             if dictation.isRunning { dictation.finish() }
         case .toggle where dictation.isRunning:

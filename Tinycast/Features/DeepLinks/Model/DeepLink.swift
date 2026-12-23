@@ -14,7 +14,7 @@ enum DeepLink: Equatable, Sendable {
     case dictation(Dictation)
 
     enum Dictation: Equatable, Sendable {
-        case toggle, start, stop
+        case toggle, start, stop, history
         /// By the ID or the name a mode has.
         case mode(key: String)
     }
@@ -25,6 +25,7 @@ enum DeepLink: Equatable, Sendable {
     private static let chatHost = "chat"
     private static let recordHost = "record"
     private static let modeHost = "mode"
+    private static let historyHost = "history"
 
     init?(url: URL, scheme: String) {
         guard url.scheme?.lowercased() == scheme else { return nil }
@@ -84,6 +85,8 @@ enum DeepLink: Equatable, Sendable {
             return .settings(slug: nil)
         case (recordHost, _):
             return recording(path).map { .dictation($0) }
+        case (historyHost, true):
+            return .dictation(.history)
         case (modeHost, true):
             guard let key, !key.isEmpty, key.utf8.count <= DeepLinkInput.maximumParameterBytes
             else { return nil }

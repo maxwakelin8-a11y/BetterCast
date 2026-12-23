@@ -205,6 +205,10 @@ final class SettingsProcessController {
             core.dictationModels.cancelDownload()
         case .refreshDictationModels:
             core.dictationModels.refreshInstalledModels()
+        case .showDictationHistory:
+            core.dictationHistoryCoordinator.show()
+        case .transcribeFiles:
+            core.dictationHistoryCoordinator.chooseFiles()
         case .refreshInstalledAI(let kind):
             if kind == .codex {
                 core.chatGPTSubscription.refresh()

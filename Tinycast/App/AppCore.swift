@@ -123,6 +123,9 @@ final class AppCore {
                 confirmRole: .standard)
         },
         showMessage: { [unowned self] in self.showMessage($0, tone: $1) })
+    @ObservationIgnored private(set) lazy var dictationHistoryCoordinator = DictationHistoryCoordinator(
+        store: dictationHistory, dictation: dictationCoordinator, activation: activationPolicy,
+        showMessage: { [unowned self] in self.showMessage($0, tone: $1) })
     @ObservationIgnored private(set) lazy var quicklinkCoordinator = QuicklinkCoordinator(
         store: quicklinks, settings: settings,
         appIndex: appIndex, hotKeys: hotKeys, favorites: favorites,
@@ -657,6 +660,9 @@ final class AppCore {
 
     private func startDictation() {
         dictationLibrary.onChange = { [weak self] _ in self?.applyDictationLibrary() }
+        dictationCoordinator.onOpen(
+            settings: { [weak self] in self?.settingsCoordinator.showSettings(tab: .dictation) },
+            history: { [weak self] in self?.dictationHistoryCoordinator.show() })
         applyDictationEnabled()
         Task { [weak self] in
             guard let self else { return }
@@ -722,12 +728,17 @@ final class AppCore {
         if onboardingCoordinator.focusExisting() { return }
         if supportCoordinator.focusExisting() { return }
         if customCommandCoordinator.focusOutputWindow() { return }
+        if dictationHistoryCoordinator.focusExisting() { return }
         paletteCoordinator.showPalette(mode: .launcher, restoreAnyMode: true)
     }
 
     func handleOpenURL(_ url: URL) {
         if pendingURLs != nil {
             pendingURLs?.append(url)
+            return
+        }
+        if DictationHistoryCoordinator.canTranscribe(url) {
+            dictationHistoryCoordinator.transcribe([url])
             return
         }
         guard deepLinkCoordinator.handles(url) else { return }

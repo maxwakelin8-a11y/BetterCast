@@ -48,7 +48,8 @@ struct DeepLinkTests {
 
     static let unnamedActions: [HotKeyAction] = [
         .togglePalette, .dictation, .app(bundleID: "com.apple.Safari"),
-        .settingsPane(bundleID: "com.apple.Wallpaper-Settings.extension"), .command(.quit)
+        .settingsPane(bundleID: "com.apple.Wallpaper-Settings.extension"), .command(.quit),
+        .dictationMode(id: UUID())
     ]
 
     // MARK: - Entry rows
@@ -160,6 +161,7 @@ struct DeepLinkTests {
         ("tinycast://record", .dictation(.toggle)),
         ("tinycast://record/start", .dictation(.start)),
         ("tinycast://record/stop", .dictation(.stop)),
+        ("tinycast://history", .dictation(.history)),
         ("tinycast://mode?key=Work%20mail", .dictation(.mode(key: "Work mail"))),
         ("tinycast://command/clipboard-history", .entry(.command(.clipboardHistory), .none)),
         (
@@ -246,7 +248,8 @@ struct DeepLinkTests {
         name: "search", title: "Search", mode: .view,
         arguments: [
             .init(name: "query", title: "Query", isRequired: true),
-            .init(name: "mode", title: "Mode", kind: .choice, options: ["All", "Exact"], defaultValue: "All"),
+            .init(
+                name: "mode", title: "Mode", kind: .choice, options: ["All", "Exact"], defaultValue: "All"),
             .init(name: "token", title: "Token", isRequired: true, kind: .secure)
         ])
 
@@ -290,7 +293,8 @@ struct DeepLinkTests {
         #expect(Self.search.suppliedArguments(in: values) == ["query": "C++ & café", "mode": "All"])
         let fields = try #require(Self.search.arguments)
         let multiple = ExtensionManifest.Command(
-            name: "two", title: "Two", mode: .view, arguments: [fields[0], .init(name: "next", title: "Next")]
+            name: "two", title: "Two", mode: .view,
+            arguments: [fields[0], .init(name: "next", title: "Next")]
         )
         let noText = ExtensionManifest.Command(
             name: "none", title: "None", mode: .view, arguments: Array(fields.dropFirst()))

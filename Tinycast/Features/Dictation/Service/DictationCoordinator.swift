@@ -111,6 +111,8 @@ final class DictationCoordinator {
         panel.state.actions.cancel = { [weak self] in self?.requestCancel() }
         panel.state.actions.selectMode = { [weak self] in self?.selectMode($0) }
         panel.state.actions.cycleMode = { [weak self] in self?.cycleMode(by: $0) }
+        panel.state.actions.keep = { [weak self] in self?.keepRecording() }
+        panel.state.actions.toggleStyle = { [weak self] in self?.togglePanelStyle() }
         capture.onLevels = { [weak self] in
             guard let self else { return }
             panel.state.levels = $0
@@ -186,7 +188,7 @@ final class DictationCoordinator {
     }
 
     /// A mode's own model may have been removed, and dictating with another beats not dictating.
-    private func installedModel(for profile: DictationProfile?) -> DictationModel? {
+    func installedModel(for profile: DictationProfile?) -> DictationModel? {
         ([profile?.voiceModel, settings.dictationModel].compactMap(\.self) + DictationModel.allCases)
             .first(where: models.isInstalled)
     }
@@ -493,6 +495,7 @@ final class DictationCoordinator {
             onText = { [weak self] text in
                 guard let self, self.session === session, phase == .listening else { return }
                 panel.state.text = processor.tidied(text, library: library.library)
+                panel.refresh()
             }
         }
         return DictationBackgroundTranscriber(
@@ -517,6 +520,7 @@ final class DictationCoordinator {
         discardTask?.cancel()
         panel.state.asksToDiscard = false
         panel.state.phase = .transcribing
+        panel.refresh()
         field?.isTranscribing = true
         if settings.dictationPlaysSounds {
             audioDucker.restoreImmediately()
@@ -741,12 +745,35 @@ final class DictationCoordinator {
             return
         }
         panel.state.asksToDiscard = true
+        panel.refresh()
         discardTask?.cancel()
         discardTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(4))
             guard !Task.isCancelled else { return }
-            self?.panel.state.asksToDiscard = false
+            self?.keepRecording()
         }
+    }
+
+    private func keepRecording() {
+        discardTask?.cancel()
+        panel.state.asksToDiscard = false
+        panel.refresh()
+    }
+
+    private func togglePanelStyle() {
+        library.update { $0.options.panelStyle = $0.options.panelStyle == .classic ? .mini : .classic }
+        refreshPanel()
+        // Live text is only worked out for the window that shows it.
+        guard phase == .listening, let session, !session.isArmed else { return }
+        session.background?.cancel()
+        session.background = nil
+        listen(session)
+    }
+
+    /// The window can lead to Settings and the history, which this feature doesn't own.
+    func onOpen(settings: @escaping () -> Void, history: @escaping () -> Void) {
+        panel.state.actions.openSettings = settings
+        panel.state.actions.openHistory = history
     }
 
     func cancel() {
@@ -800,6 +827,10 @@ final class DictationCoordinator {
         let library = library.library
         panel.state.mode = DictationDisplayState.Mode(session?.profile ?? library.activeProfile)
         panel.state.modes = library.profiles.map(DictationDisplayState.Mode.init)
+        panel.state.usesContext =
+            (session?.profile).map {
+                $0.rewrites && ($0.usesApplication || $0.usesSelection || $0.usesClipboard)
+            } ?? false
         panel.state.style = options.panelStyle
         panel.state.staysVisible = options.staysVisible && settings.dictationEnabled
         panel.refresh()

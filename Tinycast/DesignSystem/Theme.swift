@@ -308,7 +308,19 @@ enum Theme {
         static let hudWidth: CGFloat = 200
         static let hudHeight: CGFloat = 100
         static let dictationPanel = CGSize(width: 144, height: 44)
+        static let dictationPanelWide = CGSize(width: 280, height: 44)
+        /// With live text; the row of controls alone is as tall as the small one.
+        static let dictationPanelFull = CGSize(width: 440, height: 124)
+        static let dictationPill = CGSize(width: 56, height: 16)
+        static let dictationPillMark = CGSize(width: 32, height: 4)
+        static let dictationButton: CGFloat = 22
         static let dictationWaveBar: CGFloat = 2
+        static let dictationHistoryWindow = CGSize(width: 920, height: 620)
+        static let dictationHistoryWindowMinimum = CGSize(width: 720, height: 420)
+        static let dictationHistorySidebar: CGFloat = 280
+        static let dictationHistoryWave: CGFloat = 40
+        static let dictationHistoryDrawing: CGFloat = 220
+        static let dictationHistoryPrompt: CGFloat = 180
         /// Read-only volume bar geometry used by the HUD.
         static let volumeTrackHeight: CGFloat = 6
         /// Fixed slot for the level readout, sized to the widest string it ever holds.
