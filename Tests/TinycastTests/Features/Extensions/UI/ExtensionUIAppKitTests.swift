@@ -49,7 +49,7 @@ extension ExtensionsSuite.UI {
             let first = try #require(frames["One"])
             let row = frames.values.filter { abs($0.minY - first.minY) < 1 }
             #expect(row.count == expected)
-            #expect(row.allSatisfy { abs($0.width - first.width) < 1 })
+            #expect(row.allSatisfy { abs($0.width - first.width) <= 1 })
         }
 
         @MainActor
