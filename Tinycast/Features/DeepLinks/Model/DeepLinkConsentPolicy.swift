@@ -34,7 +34,7 @@ enum DeepLinkConsentPolicy {
             requiresConsent(id)
         case .togglePalette, .settingsPane:
             false
-        case .dictation, .app, .customCommand, .systemAction, .windowCommand, .windowLayout,
+        case .dictation, .dictationMode, .app, .customCommand, .systemAction, .windowCommand, .windowLayout,
             .windowRoom, .customWindowSize, .quicklink, .quickAction, .appleShortcut,
             .extensionCommand, .snippet:
             true
@@ -46,7 +46,8 @@ enum DeepLinkConsentPolicy {
         switch id {
         case .fixGrammar, .rewrite, .translate, .summarize, .pasteSequentially, .openCamera,
             .joinNextMeeting, .copyMeetingLink, .openInCalendar, .captureWindowLayout, .openInBrowser,
-            .runShellCommand, .switchToPreviousRoom, .tidyCurrentRoom, .quit:
+            .runShellCommand, .switchToPreviousRoom, .tidyCurrentRoom, .quit,
+            .dictate, .sendDictation, .cancelDictation:
             true
         case .quickAI, .aiChat, .calculatorHistory, .clipboardHistory, .searchEmoji, .searchFiles,
             .searchMenuItems, .switchWindows, .switchWindowsBackwards, .createCustomCommand,
@@ -54,7 +55,7 @@ enum DeepLinkConsentPolicy {
             .searchNotes, .createWindowLayout, .switchRoom, .createRoom, .createQuicklink,
             .searchQuicklinks, .importQuicklinks, .exportQuicklinks, .searchSnippets, .createSnippet,
             .exportSettings, .importSettings, .importFromRaycast, .checkForUpdates, .settings, .about,
-            .manageWidgets, .support:
+            .manageWidgets, .support, .changeDictationMode:
             false
         }
     }

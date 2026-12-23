@@ -141,7 +141,8 @@ struct DeepLinkTests {
     }
 
     @Test(arguments: [
-        "tinycast://search/more", "tinycast://settings", "tinycast://settings/ai/providers",
+        "tinycast://search/more", "tinycast://settings/ai/providers", "tinycast://record/nope",
+        "tinycast://mode", "tinycast://mode?key=",
         "tinycast://note/a/b.md", "tinycast://note/.", "tinycast://note/..", "tinycast://note/%2E%2E",
         "tinycast://chat/nope", "tinycast://window-size"
     ])
@@ -154,7 +155,12 @@ struct DeepLinkTests {
     @Test(arguments: [
         ("tinycast://", DeepLink.launcher(fallbackText: nil)),
         ("tinycast://search?fallbackText=2%2B2", .launcher(fallbackText: "2+2")),
+        ("tinycast://settings", .settings(slug: nil)),
         ("tinycast://settings/Permissions", .settings(slug: "permissions")),
+        ("tinycast://record", .dictation(.toggle)),
+        ("tinycast://record/start", .dictation(.start)),
+        ("tinycast://record/stop", .dictation(.stop)),
+        ("tinycast://mode?key=Work%20mail", .dictation(.mode(key: "Work mail"))),
         ("tinycast://command/clipboard-history", .entry(.command(.clipboardHistory), .none)),
         (
             "tinycast://system-action/set-volume?fallbackText=40",

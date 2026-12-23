@@ -28,6 +28,13 @@ extension AppCore {
                     customQuickActions.load()
                     customQuickActions.onChange?(customQuickActions.actions)
                 })
+        case .dictationLibrary:
+            .init(
+                observe: { [dictationLibrary] in _ = dictationLibrary.library },
+                reload: { [dictationLibrary] in
+                    dictationLibrary.load()
+                    dictationLibrary.onChange?(dictationLibrary.library)
+                })
         case .launchAtLogin:
             .init(
                 observe: { [settings] in _ = settings.launchAtLogin },

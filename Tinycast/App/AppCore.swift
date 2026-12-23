@@ -26,6 +26,16 @@ final class AppCore {
     let textInjector: TextInjector
     let hotKeys = HotKeyManager()
     let dictationAudioDucker = DictationAudioDucker()
+    let dictationLibrary = DictationLibraryStore(directory: AppPaths.applicationSupport())
+    /// The main app's alone: Settings asks for its window rather than reading the recordings.
+    let dictationHistory = DictationHistoryStore(
+        directory: AppPaths.applicationSupport().appendingPathComponent("Dictation History"))
+    @ObservationIgnored private(set) lazy var dictationRewriter = DictationRewriter(
+        makeProvider: { [unowned self] selection in
+            try AIProviderFactory.make(
+                selection: selection, settings: self.aiSettings, subscription: self.chatGPTSubscription,
+                installedAI: self.installedAI, guardrails: .permissiveContentTransformations)
+        })
     @ObservationIgnored private(set) lazy var dictationModels =
         DictationModelStore(idleRelease: settings.dictationIdleRelease)
     @ObservationIgnored private(set) lazy var hyperKey = HyperKeyManager(
@@ -98,7 +108,9 @@ final class AppCore {
         showMessage: { [unowned self] in self.showMessage($0, tone: $1) }, core: self)
     @ObservationIgnored private(set) lazy var dictationCoordinator = DictationCoordinator(
         settings: settings, hotKeys: hotKeys, models: dictationModels, injector: textInjector,
-        audioDucker: dictationAudioDucker,
+        audioDucker: dictationAudioDucker, library: dictationLibrary, history: dictationHistory,
+        rewriter: dictationRewriter,
+        clipboardContext: { [unowned self] in self.clipboardText(copiedSince: $0) },
         confirmEnable: { [unowned self] in
             await self.confirm(
                 title: String(localized: "Enable Dictation?"),
@@ -497,9 +509,15 @@ final class AppCore {
             snippetListener.healthTicker = healthTicker
 
             hotKeys.onTogglePalette = { [weak self] in self?.paletteCoordinator.togglePalette() }
+            startDictation()
+            hotKeys.onDictationArmed = { [weak self] in self?.dictationCoordinator.armed() }
+            hotKeys.onDictationTapped = { [weak self] in
+                self?.dictationCoordinator.tapped(completesDouble: $0) ?? false
+            }
             hotKeys.onDictationPressed = { [weak self] in self?.dictationCoordinator.pressed() }
             hotKeys.onDictationReleased = { [weak self] in self?.dictationCoordinator.released() }
-            hotKeys.onDictationCancelled = { [weak self] in self?.dictationCoordinator.cancel() }
+            hotKeys.onDictationCancelled = { [weak self] in self?.dictationCoordinator.holdCancelled() }
+            hotKeys.onDictateInMode = { [weak self] in self?.dictationCoordinator.toggle(mode: $0) }
             hotKeys.onRunCommand = { [weak self] id in self?.launcherCoordinator.runCommand(id) }
             hotKeys.onRunCustomCommand = { [weak self] id in
                 self?.customCommandCoordinator.runCustomCommand(id: id)
@@ -614,6 +632,7 @@ final class AppCore {
         // Before `hotKeys.load` even when off: the prune reads both. docs/features/quicklinks.md
         customQuickActions.load()
         quicklinks.load()
+        dictationLibrary.load()
         hotKeys.displayName = { [weak self] action in self?.hotKeyDisplayName(for: action) }
         hotKeys.dictationEnabled = settings.dictationEnabled
         hotKeys.dictationHoldToTalk = settings.dictationMode == .pushToTalk
@@ -632,7 +651,46 @@ final class AppCore {
             windowLayoutIDs: Set(windowLayouts.layouts.map(\.id)),
             windowRoomIDs: Set(rooms.rooms.map(\.id)),
             customWindowSizeIDs: Set(customWindowSizes.sizes.map(\.id)),
-            quickActionIDs: Set(customQuickActions.actions.map(\.id)))
+            quickActionIDs: Set(customQuickActions.actions.map(\.id)),
+            dictationModeIDs: Set(dictationLibrary.library.profiles.map(\.id)))
+    }
+
+    private func startDictation() {
+        dictationLibrary.onChange = { [weak self] _ in self?.applyDictationLibrary() }
+        applyDictationEnabled()
+        Task { [weak self] in
+            guard let self else { return }
+            await dictationHistory.load()
+            pruneDictationHistory()
+        }
+    }
+
+    private func applyDictationEnabled() {
+        appIndex.setCommandsVisible(Set(SettingsTab.dictation.ownedCommands), settings.dictationEnabled)
+        if !settings.dictationEnabled { dictationCoordinator.cancel() }
+        dictationCoordinator.refreshPanel()
+    }
+
+    private func applyDictationLibrary() {
+        let modes = Set(dictationLibrary.library.profiles.map(\.id))
+        for id in hotKeys.boundDictationModeIDs where !modes.contains(id) {
+            hotKeys.setBinding(nil, for: .dictationMode(id: id))
+        }
+        pruneDictationHistory()
+        dictationCoordinator.refreshPanel()
+    }
+
+    private func pruneDictationHistory() {
+        let options = dictationLibrary.library.options
+        dictationHistory.prune(text: options.textRetention, audio: options.audioRetention)
+    }
+
+    /// Text copied just before or during a dictation is likely what the words are about.
+    private func clipboardText(copiedSince start: Date) -> String? {
+        guard settings.clipboardEnabled else { return nil }
+        return clipboardStore.items.lazy
+            .filter { $0.kind == .text && $0.createdAt >= start.addingTimeInterval(-3) }
+            .max { $0.createdAt < $1.createdAt }?.plainText
     }
 
     private func reportInstall(_ report: UpdateCheckStore.InstallReport?) {
@@ -680,7 +738,7 @@ final class AppCore {
         guard visibility.allowsHotKey(action) else { return false }
         // A disabled feature drops its commands from the launcher; their shortcuts go too.
         switch action {
-        case .dictation: return settings.dictationEnabled
+        case .dictation, .dictationMode: return settings.dictationEnabled
         case .command(let id): return appIndex.isCommandEnabled(id)
         case .windowCommand, .customWindowSize, .windowLayout, .windowRoom:
             return settings.windowManagementEnabled
@@ -718,6 +776,8 @@ final class AppCore {
             return rooms.room(id: id)?.name
         case .customWindowSize(let id):
             return customWindowSizes.size(id: id)?.name
+        case .dictationMode(let id):
+            return dictationLibrary.library.profile(id: id)?.title
         case .appleShortcut(let id):
             return appleShortcutCoordinator.name(of: id)
         case .extensionCommand(let id):
@@ -736,6 +796,7 @@ final class AppCore {
     func stopDictationForTermination() async {
         if settings.dictationEnabled { dictationCoordinator.prepareForTermination() }
         dictationAudioDucker.restoreImmediately()
+        await dictationHistory.drain()
         await dictationAudioDucker.waitForTransition()
         await dictationModels.stop()
     }
@@ -941,6 +1002,7 @@ final class AppCore {
         track(
             aiSettings, { _ = $0.usageMenuBarEnabled },
             reproject: { $0.planUsageCoordinator.applyEnabled() })
+        track({ _ = $0.dictationEnabled }, reproject: { $0.applyDictationEnabled() })
         track(
             { _ = $0.dictationIdleRelease },
             reproject: {

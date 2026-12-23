@@ -277,6 +277,18 @@ final class LauncherCoordinator {
         case .manageWidgets:
             dismissPalette()
             settingsCoordinator.showSettings(tab: .widgets)
+        case .dictate:
+            if paletteCoordinator.isVisible { paletteCoordinator.hidePalette() }
+            core.dictationCoordinator.toggleHandsFree()
+        case .sendDictation:
+            dismissPalette()
+            core.dictationCoordinator.accept(submits: true)
+        case .cancelDictation:
+            dismissPalette()
+            core.dictationCoordinator.requestCancel()
+        case .changeDictationMode:
+            dismissPalette()
+            core.dictationCoordinator.cycleMode()
         case .settings:
             dismissPalette()
             settingsCoordinator.showSettings()

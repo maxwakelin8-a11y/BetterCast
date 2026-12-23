@@ -23,7 +23,7 @@ enum SetupFeature: Hashable, Codable, Sendable {
         case .appleShortcut: return .pane(.appleShortcuts)
         case .snippet: return .pane(.snippets)
         case .extensionCommand: return .pane(.extensions)
-        case .dictation: return .pane(.dictation)
+        case .dictation, .dictationMode: return .pane(.dictation)
         case .togglePalette: return nil
         }
     }

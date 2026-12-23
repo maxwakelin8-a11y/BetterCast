@@ -510,7 +510,7 @@ extension HotKeysSuite {
         static func loadWithNoAuthoredItems(_ manager: HotKeyManager) {
             manager.load(
                 customCommandIDs: [], quicklinkIDs: [], windowLayoutIDs: [], windowRoomIDs: [],
-                customWindowSizeIDs: [], quickActionIDs: [])
+                customWindowSizeIDs: [], quickActionIDs: [], dictationModeIDs: [])
         }
     }
 }

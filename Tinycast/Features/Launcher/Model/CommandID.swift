@@ -47,6 +47,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case importFromRaycast = "command:import-from-raycast"
     case checkForUpdates = "command:check-for-updates"
     case manageWidgets = "command:manage-widgets"
+    case dictate = "command:dictate"
+    case sendDictation = "command:send-dictation"
+    case cancelDictation = "command:cancel-dictation"
+    case changeDictationMode = "command:change-dictation-mode"
     case settings = "command:settings"
     case about = "command:about"
     case support = "command:support"
@@ -125,6 +129,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .importFromRaycast: return "Import from Raycast"
         case .checkForUpdates: return "Check for Updates"
         case .manageWidgets: return "Manage Widgets"
+        case .dictate: return "Dictate"
+        case .sendDictation: return "Send Dictation"
+        case .cancelDictation: return "Cancel Dictation"
+        case .changeDictationMode: return "Change Dictation Mode"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
         case .support: return "Support Tinycast"
@@ -176,6 +184,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .importFromRaycast: return "arrow.down.doc.fill"
         case .checkForUpdates: return "arrow.down.circle.fill"
         case .manageWidgets: return SettingsTab.widgets.systemImage
+        case .dictate: return "waveform"
+        case .sendDictation: return "paperplane.fill"
+        case .cancelDictation: return "xmark"
+        case .changeDictationMode: return "arrow.triangle.2.circlepath"
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
         case .support: return "heart.fill"
@@ -186,6 +198,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     var tint: IconTint {
         switch self {
         case .manageWidgets: return SettingsTab.widgets.tint
+        case .dictate, .sendDictation, .cancelDictation, .changeDictationMode:
+            return SettingsTab.dictation.tint
         case .quickAI, .aiChat: return .purple
         case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
             return .indigo

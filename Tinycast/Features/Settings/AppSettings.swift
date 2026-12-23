@@ -995,7 +995,7 @@ final class AppSettings {
         dictationEnabled = defaults.bool(forKey: Key.dictationEnabled.rawValue)
         dictationMode =
             defaults.string(forKey: Key.dictationMode.rawValue)
-            .flatMap(DictationMode.init) ?? .toggle
+            .flatMap(DictationMode.init) ?? .pushToTalk
         dictationModel =
             defaults.string(forKey: Key.dictationModel.rawValue)
             .flatMap(DictationModel.init) ?? .cohere

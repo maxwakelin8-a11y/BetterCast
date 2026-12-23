@@ -12,6 +12,7 @@ enum SharedDomain: String, Codable, CaseIterable, Sendable {
     case quicklinks
     case chatPresets
     case customQuickActions
+    case dictationLibrary
     case launchAtLogin
     case launcherRanking
     case frequentEmoji

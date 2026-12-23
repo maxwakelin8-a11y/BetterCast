@@ -48,7 +48,7 @@ extension HotKeyAction {
         case .appleShortcut(let id): AppleShortcut.entryID(for: id)
         case .extensionCommand(let id): id.entryID
         case .snippet(let id): StoredSnippet.entryIDPrefix + id
-        case .togglePalette, .dictation, .app, .settingsPane: nil
+        case .togglePalette, .dictation, .dictationMode, .app, .settingsPane: nil
         }
     }
 }

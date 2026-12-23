@@ -11,6 +11,7 @@ final class HotKeyManager {
     var onDictationPressed: (() -> Void)?
     var onDictationReleased: (() -> Void)?
     var onDictationCancelled: (() -> Void)?
+    var onDictateInMode: ((UUID) -> Void)?
     var dictationEnabled = false {
         didSet {
             guard dictationEnabled != oldValue else { return }
@@ -112,6 +113,7 @@ final class HotKeyManager {
     private let boundAppleShortcutKey = "boundAppleShortcutIDs"
     private let boundExtensionCommandKey = "boundExtensionCommandIDs"
     private let boundSnippetKey = "boundSnippetIDs"
+    private let boundDictationModeKey = "boundDictationModeIDs"
 
     init(
         defaults: UserDefaults = .standard, center: any HotKeyRegistering = HotKeyCenter(),
@@ -124,7 +126,8 @@ final class HotKeyManager {
 
     func load(
         customCommandIDs: Set<UUID>, quicklinkIDs: Set<UUID>, windowLayoutIDs: Set<UUID>,
-        windowRoomIDs: Set<UUID>, customWindowSizeIDs: Set<UUID>, quickActionIDs: Set<UUID>
+        windowRoomIDs: Set<UUID>, customWindowSizeIDs: Set<UUID>, quickActionIDs: Set<UUID>,
+        dictationModeIDs: Set<UUID>
     ) {
         prune(key: boundCustomCommandKey, live: customCommandIDs) { .customCommand(id: $0) }
         prune(key: boundQuicklinkKey, live: quicklinkIDs) { .quicklink(id: $0) }
@@ -134,6 +137,7 @@ final class HotKeyManager {
             .customWindowSize(id: $0)
         }
         prune(key: boundQuickActionKey, live: quickActionIDs) { .quickAction(id: $0) }
+        prune(key: boundDictationModeKey, live: dictationModeIDs) { .dictationMode(id: $0) }
         // After the prunes, so a dropped record can't survive in memory this session.
         for action in candidateActions { bindings[action] = storedBinding(for: action) }
         revision &+= 1
@@ -186,6 +190,8 @@ final class HotKeyManager {
     var boundCustomWindowSizeIDs: [UUID] { boundIDs(key: boundCustomWindowSizeKey) }
 
     var boundQuickActionIDs: [UUID] { boundIDs(key: boundQuickActionKey) }
+
+    var boundDictationModeIDs: [UUID] { boundIDs(key: boundDictationModeKey) }
 
     /// Pruned by `AppleShortcutCoordinator` after a successful read, never here at launch.
     var boundAppleShortcutIDs: [UUID] { boundIDs(key: boundAppleShortcutKey) }
@@ -293,6 +299,8 @@ final class HotKeyManager {
             index(id, bound: binding != nil, key: boundQuicklinkKey)
         case .quickAction(let id):
             index(id, bound: binding != nil, key: boundQuickActionKey)
+        case .dictationMode(let id):
+            index(id, bound: binding != nil, key: boundDictationModeKey)
         case .windowLayout(let id):
             index(id, bound: binding != nil, key: boundWindowLayoutKey)
         case .windowRoom(let id):
@@ -442,6 +450,7 @@ final class HotKeyManager {
         actions += boundCustomCommandIDs.map { .customCommand(id: $0) }
         actions += boundQuicklinkIDs.map { .quicklink(id: $0) }
         actions += boundQuickActionIDs.map { .quickAction(id: $0) }
+        actions += boundDictationModeIDs.map { .dictationMode(id: $0) }
         actions += boundWindowLayoutIDs.map { .windowLayout(id: $0) }
         actions += boundWindowRoomIDs.map { .windowRoom(id: $0) }
         actions += boundCustomWindowSizeIDs.map { .customWindowSize(id: $0) }
@@ -460,6 +469,8 @@ final class HotKeyManager {
             return String(localized: "App Launcher")
         case .dictation:
             return String(localized: "Dictation")
+        case .dictationMode:
+            return displayName?(action) ?? String(localized: "Dictation Mode")
         case .command(let id):
             return id.name
         case .app(let bundleID), .settingsPane(let bundleID):
@@ -530,6 +541,7 @@ final class HotKeyManager {
         switch action {
         case .togglePalette: onTogglePalette?()
         case .dictation: onDictationPressed?()
+        case .dictationMode(let id): onDictateInMode?(id)
         case .command(let id): onRunCommand?(id)
         case .app(let bundleID): AppLauncher.toggle(bundleID: bundleID)
         case .settingsPane(let bundleID): AppLauncher.openSettingsPane(bundleID: bundleID)

@@ -4,6 +4,8 @@ enum HotKeyAction: Codable, Hashable, Sendable {
     /// Fixed actions with no command row of their own.
     case togglePalette
     case dictation
+    /// Starts recording in one mode, whatever mode the app in front would have chosen.
+    case dictationMode(id: UUID)
     /// Parameterised over the catalog, so a new built-in command is bindable with no case here.
     case command(CommandID)
     case app(bundleID: String)
@@ -25,6 +27,7 @@ enum HotKeyAction: Codable, Hashable, Sendable {
         switch self {
         case .togglePalette: "hotkey.togglePalette"
         case .dictation: "hotkey.dictation"
+        case .dictationMode(let id): "hotkey.dictationMode." + id.uuidString.lowercased()
         case .command(let id): "hotkey." + id.rawValue
         case .app(let bundleID): "hotkey.app." + bundleID
         case .settingsPane(let bundleID): "hotkey.pane." + bundleID

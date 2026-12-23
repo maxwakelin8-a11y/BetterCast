@@ -46,6 +46,7 @@ final class DeepLinkCoordinator {
         case .launcher(let text):
             openLauncher(typing: text, source: source)
         case .settings(let slug):
+            guard let slug else { return settingsCoordinator.showSettings() }
             guard let tab = SettingsTab(slug: slug) else { return reportUnknownLink() }
             settingsCoordinator.showSettings(tab: tab)
         case .note(let name):
@@ -56,6 +57,8 @@ final class DeepLinkCoordinator {
             core.aiChatCoordinator.showChat(id: id)
         case .windowSize(let size):
             runWindowSize(size, source: source)
+        case .dictation(let request):
+            runDictation(request, source: source)
         case .entry(let action, let input):
             run(action, input: input, source: source)
         }
@@ -229,6 +232,32 @@ final class DeepLinkCoordinator {
             name: name, input: .none, key: DeepLink.windowSizeHost, asks: true, source: source
         ) { [weak self] in
             self?.core.windowCommandCoordinator.runWindowSize(size)
+        }
+    }
+
+    /// Recording asks first, since a page could otherwise listen in; stopping and modes don't.
+    private func runDictation(_ request: DeepLink.Dictation, source: DeepLinkSource) {
+        guard isAllowed(.dictation) else { return }
+        let dictation = core.dictationCoordinator
+        switch request {
+        case .mode(let key):
+            guard let mode = core.dictationLibrary.library.profile(key: key) else {
+                return reportUnknownLink()
+            }
+            dictation.selectMode(mode.id)
+        case .stop:
+            if dictation.isRunning { dictation.finish() }
+        case .toggle where dictation.isRunning:
+            dictation.finish()
+        case .start where dictation.isRunning:
+            break
+        case .toggle, .start:
+            runAfterConsent(
+                name: CommandID.dictate.name, input: .none, key: CommandID.dictate.rawValue, asks: true,
+                source: source
+            ) {
+                dictation.startHandsFree()
+            }
         }
     }
 
