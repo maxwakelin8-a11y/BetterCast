@@ -112,7 +112,8 @@ final class DictationProcessor {
             let started = ContinuousClock.now
             outcome.languageModel = profile.languageModel?.dictationName ?? "Apple Intelligence"
             var results: [String] = []
-            for part in Self.parts(of: plain, profile: profile, edits: edits) {
+            let corrected = edits ? plain : await corrected(plain, profile: profile, rewrite: rewrite)
+            for part in Self.parts(of: corrected, profile: profile, edits: edits) {
                 let prompt = DictationPrompt(profile: profile, transcript: part, context: context)
                 outcome.prompt = [outcome.prompt, prompt.readable].compactMap(\.self)
                     .joined(separator: "\n\n———\n\n")
@@ -141,6 +142,27 @@ final class DictationProcessor {
             outcome.text = DictationCleanup.casualEnding(outcome.text)
         }
         return outcome
+    }
+
+    /// The Mac's own model misses most corrections while it also tidies, so they get a turn of their own.
+    private func corrected(
+        _ text: String, profile: DictationProfile, rewrite: Rewrite
+    ) async -> String {
+        guard profile.usesOnDeviceModel, profile.preset != .custom else { return text }
+        var result = ""
+        for passage in DictationCorrections.passages(in: text) {
+            // A model that can't answer here can't in the rewrite that follows either, which reports it.
+            if passage.mayCorrect, !Task.isCancelled,
+                let answer = try? await rewrite(
+                    DictationCorrections.prompt(for: passage.text), profile.languageModel),
+                let accepted = DictationCorrections.accepted(answer, for: passage.text)
+            {
+                result += accepted
+            } else {
+                result += passage.text
+            }
+        }
+        return result
     }
 
     /// Where the wording stays, drawings keep their place in it; otherwise they follow the text.

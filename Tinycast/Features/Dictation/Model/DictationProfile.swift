@@ -112,6 +112,12 @@ struct DictationProfile: Codable, Equatable, Identifiable, Sendable {
         }
     }
 
+    var usesOnDeviceModel: Bool {
+        guard let languageModel else { return true }
+        if case .appleIntelligence = languageModel { return true }
+        return false
+    }
+
     var title: String { name.isBlank ? preset.title : name }
 
     func adaptsCapitalization(default fallback: Bool) -> Bool {

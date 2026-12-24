@@ -95,6 +95,12 @@ The mode comes from the site, then the app, then the kind of app, then the one l
 by hand during a recording stays for that recording. In Super, a spoken order with text selected edits the
 selection instead.
 
+**What was taken back gets a turn of its own.** While tidying, the Mac's own model misses about half of
+"Tuesday, no, Wednesday", mostly in requests. So `DictationCorrections` first asks it only that, and only for the
+sentences around a "no", "sorry" or "I mean". The answer counts only when all it did was drop words that stand in
+front of such a cue; anything else leaves the sentence for the rewrite. That costs about half a second for each
+such sentence and nothing otherwise. A model set up in AI settings and Custom modes skip it.
+
 `DictationPrompt` writes the instructions and gives examples as earlier turns of the conversation. Examples
 inside the instructions made small models answer questions and obey orders. Long texts that keep their
 wording are rewritten in parts of about 350 words so nothing gets summarised. Generation is greedy, so the

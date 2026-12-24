@@ -11,6 +11,12 @@ struct DictationPrompt: Equatable, Sendable {
     let turns: [Turn]
     let prompt: String
 
+    init(instructions: String, turns: [Turn], prompt: String) {
+        self.instructions = instructions
+        self.turns = turns
+        self.prompt = prompt
+    }
+
     init(
         profile: DictationProfile, transcript: String, context: DictationContext = DictationContext(),
         date: Date = .now, locale: Locale = .current

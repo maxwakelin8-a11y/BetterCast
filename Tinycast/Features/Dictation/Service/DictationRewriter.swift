@@ -30,7 +30,7 @@ final class DictationRewriter {
 
     /// Loads the model and reads the instructions while the person is still talking.
     func prepare(_ profile: DictationProfile) {
-        guard profile.rewrites, Self.isOnDevice(profile.languageModel),
+        guard profile.rewrites, profile.usesOnDeviceModel,
             SystemLanguageModel.default.isAvailable
         else { return }
         let prompt = DictationPrompt(profile: profile, transcript: "")
@@ -55,11 +55,11 @@ final class DictationRewriter {
             let session: LanguageModelSession
             if let prepared, prepared.instructions == prompt.instructions, prepared.turns == prompt.turns {
                 session = prepared.session
+                // A session remembers what it wrote, so the next dictation gets a fresh one.
+                self.prepared = nil
             } else {
                 session = Self.session(for: prompt)
             }
-            // A session remembers what it wrote, so the next dictation gets a fresh one.
-            prepared = nil
             // Greedy, so the same words always come out the same way.
             let options = GenerationOptions(samplingMode: .greedy, maximumResponseTokens: 2_048)
             work = Task { try await session.respond(to: prompt.prompt, options: options).content }
