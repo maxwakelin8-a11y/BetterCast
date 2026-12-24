@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import Foundation
 
 /// Owns every binding: persistence, registration with both engines, conflicts and dispatch.
@@ -246,7 +247,8 @@ final class HotKeyManager {
             if action == .dictation { onDictationCancelled?() }
             if recordingAction == action { recordingAction = nil }
             touchesModifierTaps =
-                touchesModifierTaps || bindings[action]?.usesModifierTapMonitor == true
+                touchesModifierTaps || action == .command(.drawOnScreen)
+                || bindings[action]?.usesModifierTapMonitor == true
                 || binding?.usesModifierTapMonitor == true
             bindings[action] = binding
             center.unregister(id: action.defaultsKey)
@@ -318,7 +320,9 @@ final class HotKeyManager {
         }
         candidateActionsCache = nil
         // A rebuild walks every candidate; only a modifier-only binding changes this map.
-        if previous?.usesModifierTapMonitor == true || binding?.usesModifierTapMonitor == true {
+        if previous?.usesModifierTapMonitor == true || binding?.usesModifierTapMonitor == true
+            || action == .command(.drawOnScreen)
+        {
             syncModifierTaps()
         }
         if secureInputEquivalentsIncludeShift != nil { syncSecureInputEquivalents() }
@@ -532,7 +536,15 @@ final class HotKeyManager {
         }
         modifierTapMonitor.update(
             bound: Set(modifierTaps.keys),
-            holdKey: dictationBinding.flatMap { modifierTaps[$0] == .dictation ? holdKey : nil })
+            holdKey: dictationBinding.flatMap { modifierTaps[$0] == .dictation ? holdKey : nil },
+            holdCompanions: holdKey == .globe ? drawingKeys : [])
+    }
+
+    /// Space draws in the recording window, and Globe may be held for the shortcut that draws.
+    private var drawingKeys: Set<Int> {
+        let shortcut = binding(for: .command(.drawOnScreen))?.shortcut
+        guard let shortcut, shortcut.modifierFlags == .function else { return [kVK_Space] }
+        return [kVK_Space, shortcut.carbonKeyCode]
     }
 
     func perform(_ action: HotKeyAction) {

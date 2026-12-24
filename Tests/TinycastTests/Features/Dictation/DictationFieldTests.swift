@@ -142,75 +142,6 @@ extension DictationSuite {
             #expect(recording.output.messages.isEmpty)
         }
 
-        @Test func aFailedLivePasteReportsOnceAtFinish() async throws {
-            let recording = try DictationRecording(preset: .voiceToText)
-            defer { recording.shutdown() }
-            recording.settings.dictationDestination = .paste
-            recording.settings.dictationLiveInsertion = true
-            recording.capture.stageLiveChunk()
-
-            recording.coordinator.pressed()
-            let start = try #require(recording.coordinator.startTask)
-            await start.value
-            #expect(recording.capture.isRecording)
-            let poll = try await recording.clock.next()
-            #expect(poll.duration == .seconds(2))
-            poll.release()
-            try await recording.nextTranscript().finish("Spoken words")
-            _ = try await recording.clock.next()
-
-            #expect(recording.output.messages.isEmpty)
-            recording.coordinator.accept()
-            let finish = try #require(recording.coordinator.transcriptionTask)
-            await finish.value
-
-            #expect(recording.output.messages == ["Couldn't paste some dictation into this app"])
-            #expect(recording.output.copies.isEmpty)
-        }
-
-        enum FinishAction: Sendable { case accept, cancel }
-
-        @Test(arguments: [FinishAction.accept, .cancel])
-        func finishingKeepsQueuedLiveSpeechAndCancelingDiscardsIt(_ action: FinishAction) async throws {
-            let recording = try DictationRecording(preset: .voiceToText)
-            defer { recording.shutdown() }
-            recording.settings.dictationLiveInsertion = true
-            let editor = ComposerTextView()
-            let gate = recording.holdDeliveries()
-            defer { gate.finish() }
-
-            try await recording.start(editor)
-            recording.capture.stageLiveChunk()
-            let poll = try await recording.clock.next()
-            poll.release()
-            try await recording.nextTranscript().finish("Spoken words")
-            _ = try await recording.clock.next()
-
-            switch action {
-            case .accept:
-                recording.coordinator.toggle(into: editor)
-                let finish = try #require(recording.coordinator.transcriptionTask)
-                gate.finish()
-                await finish.value
-                #expect(recording.coordinator.field == nil)
-                #expect(editor.string == "Spoken words")
-            case .cancel:
-                recording.coordinator.cancel(in: editor)
-                gate.finish()
-                await recording.coordinator.stopTask?.value
-                await recording.queue.drain()
-                #expect(!recording.capture.isRecording)
-
-                recording.settings.dictationLiveInsertion = false
-                try await recording.start(editor)
-                recording.coordinator.toggle(into: editor)
-                try await recording.finishTranscript("More words")
-                #expect(recording.coordinator.field == nil)
-                #expect(editor.string == "More words")
-            }
-            #expect(recording.output.messages.isEmpty)
-        }
-
         @Test func mutedCuesDuckImmediatelyAndPlayNeitherSound() async throws {
             let recording = try DictationRecording()
             defer { recording.shutdown() }
@@ -230,7 +161,7 @@ extension DictationSuite {
             #expect(!recording.output.audio.contains(.stopCue))
         }
 
-        @Test func cuesTrackFirstSamplesAndStopBeforeTheMicrophoneCloses() async throws {
+        @Test func theStopCueWaitsUntilTheMicrophoneCannotHearIt() async throws {
             let recording = try DictationRecording()
             defer { recording.shutdown() }
             let editor = ComposerTextView()
@@ -242,11 +173,39 @@ extension DictationSuite {
             await cue.value
             #expect(recording.output.audio == [.startCue, .duck])
 
+            var beforeClosing: [DictationRecording.Output.Audio] = []
+            recording.capture.onTail = { beforeClosing = recording.output.audio }
             recording.coordinator.toggle(into: editor)
-            #expect(recording.output.audio == [.startCue, .duck, .restore, .stopCue])
-            #expect(recording.capture.isRecording)
             try await recording.finishTranscript("Spoken words")
+            #expect(beforeClosing == [.startCue, .duck])
+            #expect(recording.output.audio.prefix(4) == [.startCue, .duck, .restore, .stopCue])
             #expect(recording.coordinator.field == nil)
+            #expect(editor.string == "Spoken words")
+        }
+
+        @Test func wordsShowWhileRecordingAndAreReadyWhenItEnds() async throws {
+            let shown = AsyncStream<Void>.makeStream()
+            var passes = 0
+            let recording = try DictationRecording(pace: { _ in
+                passes += 1
+                guard passes > 1 else { return }
+                shown.continuation.yield()
+                try await Task.sleep(for: .seconds(3600))
+            })
+            defer { recording.shutdown() }
+            recording.capture.stage(
+                Speech.silence(seconds: 0.1) + Speech.tone(seconds: 4) + Speech.silence(seconds: 1))
+            let editor = ComposerTextView()
+            try await recording.start(editor)
+            try await recording.nextTranscript().finish("Spoken words")
+            var updates = shown.stream.makeAsyncIterator()
+            _ = await updates.next()
+            #expect(recording.panel.state.text == "Spoken words")
+
+            // Nothing was said since, so the model isn't asked again.
+            recording.coordinator.toggle(into: editor)
+            await recording.coordinator.transcriptionTask?.value
+            await recording.queue.drain()
             #expect(editor.string == "Spoken words")
         }
 

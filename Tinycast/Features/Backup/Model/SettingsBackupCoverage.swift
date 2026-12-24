@@ -104,8 +104,6 @@ enum SettingsBackupCoverage {
             "An import must not change where dictated text is sent.",
         AppSettingsKey.dictationAdaptsCapitalization.rawValue:
             "Dictation preferences stay local until backup supports them.",
-        AppSettingsKey.dictationLiveInsertion.rawValue:
-            "Dictation preferences stay local until backup supports them.",
         AppSettingsKey.dictationPlaysSounds.rawValue:
             "Dictation preferences stay local until backup supports them.",
         AppSettingsKey.dictationIdleRelease.rawValue:

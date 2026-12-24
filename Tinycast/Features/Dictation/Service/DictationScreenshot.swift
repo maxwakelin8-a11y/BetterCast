@@ -7,6 +7,7 @@ import UniformTypeIdentifiers
 struct DictationScreenshot: Sendable {
     /// More than this only makes a paste slower to upload.
     private static let longestSide: CGFloat = 2_000
+    private static let edge: CGFloat = 2
 
     let image: CGImage
     let scale: CGFloat
@@ -52,16 +53,13 @@ struct DictationScreenshot: Sendable {
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: final, y: -final)
         context.translateBy(x: -area.minX, y: -area.minY)
-        context.setLineCap(.round)
-        context.setLineJoin(.round)
-        for (color, line) in [
-            (CGColor(gray: 1, alpha: 1), DictationSketch.outlineWidth), (ink, DictationSketch.lineWidth)
-        ] {
-            context.setStrokeColor(color)
-            context.setLineWidth(line)
-            for stroke in sketch.strokes {
-                context.addPath(DictationSketch.path(through: stroke))
-                context.strokePath()
+        let strokes = sketch.strokes.map(DictationInk.dots)
+        // The page behind can be any colour, so the ink gets a white edge here.
+        for (color, margin) in [(CGColor(gray: 1, alpha: 1), Self.edge), (ink, 0)] {
+            context.setFillColor(color)
+            for dots in strokes {
+                context.addPath(DictationInk.outline(of: dots, margin: margin))
+                context.fillPath(using: .winding)
             }
         }
         return context.makeImage().flatMap { Self.encode($0, scale: final) }

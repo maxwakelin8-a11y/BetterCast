@@ -486,6 +486,35 @@ extension HotKeysSuite {
 
         // MARK: Building blocks
 
+        /// A key that draws must not end the hold it is pressed in; any other still does.
+        @Test(arguments: [(kVK_ANSI_D, false), (kVK_Space, false), (kVK_ANSI_E, true)])
+        func globeTalksWhileItsChordDraws(_ key: Int, _ cancels: Bool) async throws {
+            let scratch = try ScratchDefaults("hotkey-dispatch")
+            let clock = ControlledWaits()
+            let monitor = ModifierTapMonitor(
+                installer: .init(create: { _, _, _ in nil }, enable: { _, _ in }), wait: clock.suspend)
+            let manager = HotKeyManager(
+                defaults: scratch.defaults, center: FakeHotKeyCenter(), modifierTapMonitor: monitor)
+            manager.activate()
+            manager.dictationEnabled = true
+            manager.dictationHoldToTalk = true
+            manager.setBinding(.globe, for: .dictation)
+            manager.setBinding(.combo(.globeD), for: .command(.drawOnScreen))
+            #expect(manager.binding(for: .dictation) == .globe)
+
+            let (pressed, confirmed) = AsyncStream<Void>.makeStream()
+            var cancellations = 0
+            manager.onDictationPressed = { confirmed.finish() }
+            manager.onDictationCancelled = { cancellations += 1 }
+            monitor.process(
+                isFlagsChanged: true, flagsRaw: CGEventFlags.maskSecondaryFn.rawValue,
+                keyCode: kVK_Function, at: 0)
+            try await clock.next().release()
+            for await _ in pressed {}
+            monitor.process(isFlagsChanged: false, flagsRaw: 0, keyCode: key, at: 0.5)
+            #expect(cancellations == (cancels ? 1 : 0))
+        }
+
         static func manager(on defaults: UserDefaults) -> (HotKeyManager, FakeHotKeyCenter) {
             let center = FakeHotKeyCenter()
             let monitor = ModifierTapMonitor(

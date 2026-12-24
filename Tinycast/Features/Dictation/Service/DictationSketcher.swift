@@ -5,10 +5,16 @@ import Carbon.HIToolbox
 protocol DictationSketching: AnyObject {
     /// Lines are being drawn, or were a moment ago.
     var isDrawing: Bool { get }
+    /// The pointer draws by pressing and dragging, instead of by moving with Left Shift held.
+    var isPenOn: Bool { get }
 
     /// `time` answers how far into the recording it is now.
     func begin(
-        time: @escaping @MainActor () -> Double, onDrawing: @escaping @MainActor (DictationDrawing) -> Void)
+        time: @escaping @MainActor () -> Double, onDrawing: @escaping @MainActor (DictationDrawing) -> Void,
+        onPen: @escaping @MainActor (Bool) -> Void)
+    func setPen(_ isOn: Bool)
+    /// Puts the pen down, keeping what was drawn; false when nobody was drawing.
+    func stopDrawing() -> Bool
     /// No more drawing; what is on screen still counts.
     func finish()
     /// Returns once every drawing has been handed over.
@@ -16,7 +22,7 @@ protocol DictationSketching: AnyObject {
     func cancel()
 }
 
-/// Lets the pointer draw on the screen while Left Shift is held, and photographs what was marked.
+/// Lets the pointer draw on the screen, and photographs what was marked.
 @MainActor
 final class DictationSketcher: DictationSketching {
     private struct Drawing {
@@ -31,14 +37,14 @@ final class DictationSketcher: DictationSketching {
     private struct Session {
         let time: @MainActor () -> Double
         let onDrawing: @MainActor (DictationDrawing) -> Void
+        let onPen: @MainActor (Bool) -> Void
         var isRefused = false
+        /// Displays whose edge has already lit up during this recording.
+        var announced: Set<CGDirectDisplayID> = []
     }
 
-    /// A pointer nudged while typing a capital letter isn't a drawing.
-    private static let shortestStart: CGFloat = 6
-    private static let step: CGFloat = 1.5
     /// Lines drawn sooner than this after the last one belong to the same picture.
-    private static let pause = Duration.milliseconds(800)
+    private static let pause = Duration.milliseconds(1_200)
     private static let leftShift: UInt64 = 0x2
 
     private let showMessage: (String, DialogTone) -> Void
@@ -46,8 +52,8 @@ final class DictationSketcher: DictationSketching {
     private var session: Session?
     private var monitors: [Any] = []
     private var drawing: Drawing?
-    private var anchor: CGPoint?
-    private var isStroking = false
+    private var pen = DictationPen()
+    private var tipTask: Task<Void, Never>?
     private var pauseTask: Task<Void, Never>?
     private var overlays: [CGDirectDisplayID: DictationInkPanel] = [:]
     private var pending = 0
@@ -55,12 +61,15 @@ final class DictationSketcher: DictationSketching {
     init(showMessage: @escaping (String, DialogTone) -> Void) { self.showMessage = showMessage }
 
     var isDrawing: Bool { drawing != nil }
+    var isPenOn: Bool { pen.isOn }
 
     func begin(
-        time: @escaping @MainActor () -> Double, onDrawing: @escaping @MainActor (DictationDrawing) -> Void
+        time: @escaping @MainActor () -> Double, onDrawing: @escaping @MainActor (DictationDrawing) -> Void,
+        onPen: @escaping @MainActor (Bool) -> Void
     ) {
         cancel()
-        session = Session(time: time, onDrawing: onDrawing)
+        session = Session(time: time, onDrawing: onDrawing, onPen: onPen)
+        pen = DictationPen(isShiftHeld: Self.isShiftHeld)
         let watched: NSEvent.EventTypeMask = [.mouseMoved, .flagsChanged, .keyDown]
         let elsewhere = NSEvent.addGlobalMonitorForEvents(matching: watched) { [weak self] event in
             self?.follow(event)
@@ -73,9 +82,28 @@ final class DictationSketcher: DictationSketching {
         monitors = [elsewhere, here].compactMap(\.self)
     }
 
+    func setPen(_ isOn: Bool) {
+        guard isOn != pen.isOn, let session, !isOn || mayDraw() else { return }
+        draw(pen.turn(on: isOn))
+        spreadSheets()
+        session.onPen(isOn)
+    }
+
+    func stopDrawing() -> Bool {
+        let wasOn = pen.isOn
+        let (wasDrawing, mark) = pen.stop()
+        draw(mark)
+        hideTip()
+        if wasOn {
+            spreadSheets()
+            session?.onPen(false)
+        }
+        return wasDrawing
+    }
+
     func finish() {
+        _ = stopDrawing()
         stopWatching()
-        endStroke()
         deliver()
         session = nil
     }
@@ -88,71 +116,151 @@ final class DictationSketcher: DictationSketching {
     func cancel() {
         stopWatching()
         pauseTask?.cancel()
-        isStroking = false
         drawing = nil
         session = nil
-        overlays.values.forEach { $0.clear() }
+        pen = DictationPen()
+        for overlay in overlays.values {
+            overlay.letClicksThrough()
+            overlay.clear()
+        }
     }
 
     private func stopWatching() {
         monitors.forEach(NSEvent.removeMonitor)
         monitors = []
-        anchor = nil
+        hideTip()
     }
 
     // MARK: Following the pointer
 
+    private static var isShiftHeld: Bool {
+        CGEventSource.flagsState(.combinedSessionState).rawValue & leftShift != 0
+    }
+
     private func follow(_ event: NSEvent) {
-        if event.type == .keyDown {
-            anchor = nil
-            abandonStroke()
-            return
-        }
-        guard CGEventSource.flagsState(.combinedSessionState).rawValue & Self.leftShift != 0 else {
-            anchor = nil
-            endStroke()
-            return
-        }
-        guard event.type == .mouseMoved else { return }
         let point = NSEvent.mouseLocation
-        if isStroking {
-            extend(to: point)
-        } else if let anchor {
-            if hypot(point.x - anchor.x, point.y - anchor.y) >= Self.shortestStart {
-                startStroke(from: anchor, to: point)
-            }
-        } else {
-            anchor = point
+        let time = ProcessInfo.processInfo.systemUptime
+        if event.type == .keyDown {
+            // Escape puts the pen down, which is up to whoever owns the recording.
+            guard event.keyCode != kVK_Escape else { return }
+            hideTip()
+            draw(pen.type())
+            return
+        }
+        let isHeld = Self.isShiftHeld
+        draw(pen.shift(isHeld: isHeld, at: point, time: time))
+        guard isHeld, !pen.isOn else {
+            if !pen.isOn { hideTip() }
+            return
+        }
+        if event.type == .mouseMoved { draw(pen.move(to: point, time: time)) }
+        followWithTip()
+    }
+
+    private func followWithTip() {
+        guard session?.isRefused == false else { return }
+        guard !pen.isReady(at: ProcessInfo.processInfo.systemUptime) else {
+            showTip()
+            return
+        }
+        guard tipTask == nil else { return }
+        tipTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(DictationPen.hold))
+            guard let self, !Task.isCancelled else { return }
+            tipTask = nil
+            if pen.isReady(at: ProcessInfo.processInfo.systemUptime) { showTip() }
         }
     }
 
-    private func startStroke(from start: CGPoint, to point: CGPoint) {
-        guard let session, !session.isRefused, let screen = NSScreen.underCursor,
-            let displayID = screen.displayID
-        else { return }
-        guard hasAccess() else {
-            self.session?.isRefused = true
+    private func showTip() {
+        guard let screen = NSScreen.underCursor, let displayID = screen.displayID else { return }
+        for (other, overlay) in overlays where other != displayID { overlay.hideTip() }
+        overlay(for: displayID).showTip(at: place(NSEvent.mouseLocation, on: screen), on: screen)
+    }
+
+    private func hideTip() {
+        tipTask?.cancel()
+        tipTask = nil
+        overlays.values.forEach { $0.hideTip() }
+    }
+
+    /// With the pen on, a sheet over every display takes the pointer.
+    private func spreadSheets() {
+        guard pen.isOn else {
+            overlays.values.forEach { $0.letClicksThrough() }
+            return
+        }
+        for screen in NSScreen.screens {
+            guard let displayID = screen.displayID else { continue }
+            overlay(for: displayID).takePointer(on: screen)
+            announce(displayID, on: screen)
+        }
+    }
+
+    private func announce(_ displayID: CGDirectDisplayID, on screen: NSScreen) {
+        guard session?.announced.insert(displayID).inserted == true else { return }
+        overlay(for: displayID).flashEdge(on: screen)
+    }
+
+    private func overlay(for displayID: CGDirectDisplayID) -> DictationInkPanel {
+        if let overlay = overlays[displayID] { return overlay }
+        let overlay = DictationInkPanel(
+            onPress: { [weak self] in self?.penMoved { $0.press(at: $1) } },
+            onDrag: { [weak self] in
+                self?.penMoved { $0.move(to: $1, time: ProcessInfo.processInfo.systemUptime) }
+            },
+            onLift: { [weak self] in self?.penMoved { pen, _ in pen.lift() } })
+        overlays[displayID] = overlay
+        return overlay
+    }
+
+    private func penMoved(_ change: (inout DictationPen, CGPoint) -> DictationPen.Mark?) {
+        draw(change(&pen, NSEvent.mouseLocation))
+    }
+
+    // MARK: Drawing
+
+    private func draw(_ mark: DictationPen.Mark?) {
+        switch mark {
+        case .start(let points): startStroke(points)
+        case .extend(let point): extend(to: point)
+        case .end: endStroke()
+        case .drop: abandonStroke()
+        case nil: break
+        }
+    }
+
+    private func mayDraw() -> Bool {
+        guard session?.isRefused == false else { return false }
+        if hasAccess() { return true }
+        session?.isRefused = true
+        return false
+    }
+
+    private func startStroke(_ points: [CGPoint]) {
+        guard mayDraw(), let screen = NSScreen.underCursor, let displayID = screen.displayID else {
+            // Nothing was started, so there is nothing to extend or end either.
+            _ = pen.stop()
+            hideTip()
             return
         }
         pauseTask?.cancel()
         if let drawing, drawing.displayID != displayID { deliver() }
         if drawing == nil { drawing = Drawing(screen: screen, displayID: displayID) }
-        isStroking = true
-        drawing?.sketch.strokes.append([place(start, on: screen), place(point, on: screen)])
+        drawing?.sketch.strokes.append(points.map { place($0, on: screen) })
+        announce(displayID, on: screen)
         showInk()
     }
 
     private func extend(to point: CGPoint) {
-        guard let drawing, let last = drawing.sketch.strokes.last?.last else { return }
-        let next = place(point, on: drawing.screen)
-        guard hypot(next.x - last.x, next.y - last.y) >= Self.step else { return }
-        self.drawing?.sketch.strokes[drawing.sketch.strokes.count - 1].append(next)
+        guard let drawing, !drawing.sketch.strokes.isEmpty else { return }
+        self.drawing?.sketch.strokes[drawing.sketch.strokes.count - 1].append(
+            place(point, on: drawing.screen))
         showInk()
     }
 
     private func endStroke() {
-        guard isStroking, let drawing else { return }
-        isStroking = false
+        guard let drawing else { return }
         self.drawing?.time = session?.time() ?? 0
         if drawing.screenshot == nil {
             let displayID = drawing.displayID
@@ -169,10 +277,8 @@ final class DictationSketcher: DictationSketching {
         }
     }
 
-    /// Shift was held for a capital letter after all.
     private func abandonStroke() {
-        guard isStroking, let drawing else { return }
-        isStroking = false
+        guard let drawing else { return }
         self.drawing?.sketch.strokes.removeLast()
         if drawing.sketch.strokes.count == 1 {
             self.drawing = nil
@@ -189,7 +295,6 @@ final class DictationSketcher: DictationSketching {
         pauseTask?.cancel()
         guard let drawing, let session, let screenshot = drawing.screenshot else { return }
         self.drawing = nil
-        isStroking = false
         overlays[drawing.displayID]?.fade()
         pending += 1
         let ink = Theme.Colors.dictationInk.cgColor
@@ -205,9 +310,7 @@ final class DictationSketcher: DictationSketching {
 
     private func showInk() {
         guard let drawing else { return }
-        let panel = overlays[drawing.displayID] ?? DictationInkPanel()
-        overlays[drawing.displayID] = panel
-        panel.show(drawing.sketch, on: drawing.screen)
+        overlay(for: drawing.displayID).show(drawing.sketch, on: drawing.screen)
     }
 
     private func place(_ point: CGPoint, on screen: NSScreen) -> CGPoint {

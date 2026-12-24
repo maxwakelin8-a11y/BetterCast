@@ -143,6 +143,15 @@ enum Speech {
         (0..<Int(seconds * 16_000)).map { level * sin(Float($0) * 0.17) }
     }
 
+    /// A quiet room, the same one every time.
+    static func noise(seconds: Double, level: Float = 0.002) -> [Float] {
+        var generator: UInt32 = 1
+        return (0..<Int(seconds * 16_000)).map { _ in
+            generator = generator &* 1_664_525 &+ 1_013_904_223
+            return level * (Float(generator >> 16) / 32_768 - 1)
+        }
+    }
+
     static func silence(seconds: Double) -> [Float] {
         [Float](repeating: 0, count: Int(seconds * 16_000))
     }

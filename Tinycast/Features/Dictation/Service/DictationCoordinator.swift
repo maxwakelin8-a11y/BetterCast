@@ -23,10 +23,8 @@ final class DictationCoordinator {
     private let audioDucker: any DictationAudioDucking
     private let cues: DictationCueRunner
     private let panel: any DictationPanelPresenting
-    private let injector: TextInjector
+    private let delivery: DictationDelivery
     private let currentTarget: @MainActor () -> InjectionTarget?
-    private let copyText: @MainActor (String) -> Void
-    private let copyDrawings: @MainActor ([DictationPiece]) -> Void
     private let clipboardContext: @MainActor (Date) -> String?
     private let wait: @MainActor (Duration) async throws -> Void
     private let pace: @MainActor (Duration) async throws -> Void
@@ -81,7 +79,9 @@ final class DictationCoordinator {
         self.history = history
         self.rewriter = rewriter
         self.sketcher = sketcher
-        self.injector = injector
+        delivery = DictationDelivery(
+            settings: settings, library: library, injector: injector, copyText: copyText,
+            copyDrawings: copyDrawings)
         self.audioDucker = audioDucker
         self.capture = capture
         self.cues = cues
@@ -94,19 +94,6 @@ final class DictationCoordinator {
                 warmUp: { await models.warmUp($0) }, rewrite: rewriter?.rewrite)
         }
         self.currentTarget = currentTarget
-        self.copyText =
-            copyText ?? { text in
-                if library.library.options.keepsOutOfClipboardHistory {
-                    Paster.copyString(text)
-                } else {
-                    Paster.copyPlainText(text)
-                }
-            }
-        self.copyDrawings =
-            copyDrawings ?? { pieces in
-                DictationPasteboard.write(
-                    pieces, isMarked: library.library.options.keepsOutOfClipboardHistory)
-            }
         self.clipboardContext = clipboardContext
         self.wait = wait
         self.pace = pace
@@ -121,6 +108,8 @@ final class DictationCoordinator {
         panel.state.actions.selectMode = { [weak self] in self?.selectMode($0) }
         panel.state.actions.cycleMode = { [weak self] in self?.cycleMode(by: $0) }
         panel.state.actions.keep = { [weak self] in self?.keepRecording() }
+        panel.state.actions.togglePen = { [weak self] in self?.togglePen() }
+        panel.state.actions.draw = { [weak self] in _ = self?.startDrawing() }
         panel.state.actions.toggleStyle = { [weak self] in self?.togglePanelStyle() }
         capture.onLevels = { [weak self] in
             guard let self else { return }
@@ -155,7 +144,7 @@ final class DictationCoordinator {
                 return
             }
             bindIfFree(.globe, to: .dictation)
-            bindIfFree(.doubleModifier(.leftShift), to: .command(.drawOnScreen))
+            bindIfFree(.combo(.globeD), to: .command(.drawOnScreen))
             settings.dictationEnabled = true
             if settings.dictationDestination.pastes { Permissions.ensureAccessibility() }
             refreshPanel()
@@ -311,15 +300,29 @@ final class DictationCoordinator {
         if isRunning { finish() } else { startHandsFree() }
     }
 
-    /// Draws in this recording even when drawing is off for the others.
+    /// Starts a recording with the pen on, turns it on in the current one, or finishes.
     func toggleDrawing() {
         guard isRunning else {
             startHandsFree()
-            if let session { beginDrawing(in: session) }
+            startDrawing()
             return
         }
+        guard !startDrawing(), session?.isHandsFree == true else { return }
         // A quick second line looks like a double tap of the same key.
         if sketcher?.isDrawing != true { finish() }
+    }
+
+    /// Turns the pen on, even when drawing is off for other recordings; false when nothing changed.
+    /// Drawing needs the hand that holds the key, so the recording goes on without it.
+    @discardableResult
+    func startDrawing() -> Bool {
+        guard let session, isRunning, phase == .starting || phase == .listening else { return false }
+        beginDrawing(in: session)
+        guard session.draws, let sketcher, !sketcher.isPenOn else { return false }
+        sketcher.setPen(true)
+        guard sketcher.isPenOn else { return false }
+        session.isHandsFree = true
+        return true
     }
 
     func startHandsFree() {
@@ -341,19 +344,16 @@ final class DictationCoordinator {
             return
         }
         guard let target = currentTarget() else {
-            copyText(text)
+            delivery.copy([.text(text)])
             showMessage(String(localized: "Copied to clipboard"), .success)
             return
         }
-        injector.deliver(
-            InjectedText(text, isTyped: options.typesText), target: target, expectedKeyword: nil,
-            keywordLength: 0, automaticGeneration: nil, isValid: { true }, onDelivered: {},
-            onFailed: { [weak self] in
-                self?.copyText(text)
-                self?.showMessage(
-                    String(localized: "Couldn't paste into this app, so your words are on the clipboard"),
-                    .danger)
-            })
+        delivery.paste(text, to: target) { [weak self] in
+            self?.delivery.copy([.text(text)])
+            self?.showMessage(
+                String(localized: "Couldn't paste into this app, so your words are on the clipboard"),
+                .danger)
+        }
     }
 
     /// Records for whoever asks rather than the app in front, and answers nil if nothing came of it.
@@ -410,8 +410,20 @@ final class DictationCoordinator {
         }
     }
 
+    /// The pen draws by pressing and dragging, for anyone who would rather not hold a key.
+    private func togglePen() {
+        guard let session, phase == .starting || phase == .listening else { return }
+        beginDrawing(in: session)
+        guard session.draws, let sketcher else { return }
+        sketcher.setPen(!sketcher.isPenOn)
+    }
+
+    private func canDraw(in session: DictationSession) -> Bool {
+        sketcher != nil && !session.isRequested && session.target?.ownEditor == nil
+    }
+
     private func beginDrawing(in session: DictationSession) {
-        guard !session.draws, !session.isRequested, session.target?.ownEditor == nil else { return }
+        guard !session.draws, canDraw(in: session) else { return }
         session.draws = true
         sketcher?.begin(
             time: { [weak self] in
@@ -421,7 +433,8 @@ final class DictationCoordinator {
                 guard let self, let session, self.session === session else { return }
                 session.drawings.append(drawing)
                 panel.state.drawings = session.drawings.count
-            })
+            },
+            onPen: { [weak self] in self?.panel.state.isPenOn = $0 })
     }
 
     // MARK: Recording
@@ -487,6 +500,7 @@ final class DictationCoordinator {
         panel.state.drawings = session.drawings.count
         refreshPanel()
         panel.show()
+        panel.state.isPenOn = sketcher?.isPenOn == true
         listen(session)
         if session.finishWhenStarted { accept() }
     }
@@ -504,7 +518,12 @@ final class DictationCoordinator {
     }
 
     private func use(_ profile: DictationProfile, in session: DictationSession) {
+        let changesModel = installedModel(for: profile) != installedModel(for: session.profile)
         session.profile = profile
+        if changesModel {
+            session.transcriber?.cancel()
+            session.transcriber = nil
+        }
         if profile.rewrites { rewriter?.prepare(profile) }
         refreshPanel()
         if phase == .listening, !session.isArmed { listen(session) }
@@ -527,72 +546,37 @@ final class DictationCoordinator {
 
     // MARK: Transcribing while recording
 
-    /// Text that is rewritten as a whole can't be pasted phrase by phrase.
-    private func pastesPhrases(_ session: DictationSession) -> Bool {
-        settings.dictationLiveInsertion && destination(for: session).pastes && !session.profile.rewrites
-            && !options.typesText
-    }
-
     private func listen(_ session: DictationSession) {
-        if let inserter = session.inserter, !inserter.text.isEmpty { return }
-        if pastesPhrases(session) {
-            guard session.inserter == nil else { return }
-            session.background?.cancel()
-            session.background = nil
-            let inserter = makeInserter(for: session)
-            session.inserter = inserter
-            inserter.start { [weak self] in
-                guard let self else { return false }
-                return self.session === session && phase == .listening && settings.dictationLiveInsertion
-            }
-        } else {
-            guard session.background == nil else { return }
-            session.inserter?.cancel()
-            session.inserter = nil
-            let background = makeBackground(for: session)
-            session.background = background
-            background.start { [weak self] in
+        if session.transcriber == nil {
+            let vocabulary = library.library.vocabulary
+            let transcriber = DictationPieceTranscriber(
+                terms: vocabulary.map(\.written),
+                snapshot: { [weak self] in self?.capture.snapshot(from: $0) ?? [] },
+                transcribe: { [weak self] in try await self?.hear($0, session) ?? DictationTranscript("") },
+                pace: pace)
+            session.transcriber = transcriber
+            transcriber.start { [weak self] in
                 guard let self, let model = installedModel(for: session.profile) else { return }
                 await processor.warmUp(model)
             }
         }
+        showText(of: session)
     }
 
-    private func makeInserter(for session: DictationSession) -> DictationLiveInserter {
-        DictationLiveInserter(
-            snapshot: { [weak self] in self?.capture.snapshot() ?? [] },
-            transcribe: { [weak self] in try await self?.hear($0, session) ?? DictationTranscript("") },
-            output: .init(
-                context: { DictationInsertionContext.read(in: session.target) },
-                tidy: { [weak self] text in
-                    guard let self else { return text }
-                    return processor.tidied(text, library: library.library)
-                },
-                adaptsCapitalization: { [weak self] in self?.adaptsCapitalization(session) ?? false },
-                deliver: { [weak self] text, onFailed in
-                    guard let self, self.session === session, session.inserter != nil else { return }
-                    injector.deliver(
-                        InjectedText(text), target: session.target, expectedKeyword: nil,
-                        keywordLength: 0, automaticGeneration: nil,
-                        isValid: { [weak self] in self?.session === session },
-                        onDelivered: {}, onFailed: onFailed)
-                }),
-            wait: wait)
-    }
-
-    private func makeBackground(for session: DictationSession) -> DictationBackgroundTranscriber {
-        var onText: (@MainActor (String) -> Void)?
-        if session.profile.showsLiveText, options.panelStyle == .classic {
-            onText = { [weak self] text in
-                guard let self, self.session === session, phase == .listening else { return }
-                panel.state.text = processor.tidied(text, library: library.library)
-                panel.refresh()
-            }
+    /// Live text is only worked out for the window that shows it.
+    private func showText(of session: DictationSession) {
+        guard session.profile.showsLiveText, options.panelStyle == .classic else {
+            session.transcriber?.onText = nil
+            panel.state.text = ""
+            return
         }
-        return DictationBackgroundTranscriber(
-            snapshot: { [weak self] in self?.capture.snapshot(from: $0) ?? [] },
-            transcribe: { [weak self] in try await self?.hear($0, session) ?? DictationTranscript("") },
-            pace: pace, onText: onText)
+        let show: @MainActor (String) -> Void = { [weak self] text in
+            guard let self, self.session === session, phase == .listening else { return }
+            panel.state.text = processor.tidied(text, library: library.library)
+            panel.refresh()
+        }
+        session.transcriber?.onText = show
+        show(session.transcriber?.text ?? "")
     }
 
     private func hear(_ samples: [Float], _ session: DictationSession) async throws -> DictationTranscript {
@@ -615,59 +599,53 @@ final class DictationCoordinator {
         panel.state.phase = .transcribing
         panel.refresh()
         field?.isTranscribing = true
+        session.transcriber?.cancel()
+        sketcher?.finish()
+        transcriptionTask = Task { [weak self] in await self?.complete(session) }
+    }
+
+    private func complete(_ session: DictationSession) async {
+        await capture.waitForTail()
+        guard self.session === session else { return }
+        let samples = await capture.stop()
+        guard self.session === session else { return }
+        // Only now, since the microphone would hear the cue and whatever starts playing again.
+        soundTheEnd()
+
+        let started = ContinuousClock.now
+        var heard = DictationTranscript("")
+        var failure: (any Error)?
+        if samples.count >= Self.shortestSpeech, let transcriber = session.transcriber {
+            do { heard = try await transcriber.finish(samples) } catch { failure = error }
+        }
+        let transcriptionTime = Self.seconds(since: started)
+        if session.draws { await sketcher?.settle() }
+        guard self.session === session else { return }
+        if let failure {
+            var record = record(of: session, samples: samples)
+            record.fallback = failure.localizedDescription
+            save(record, session: session, samples: samples)
+            reset(cancelTranscription: false)
+            showMessage(failure.localizedDescription, .danger)
+            return
+        }
+        guard !heard.text.isBlank || !session.drawings.isEmpty else {
+            finishWithoutWords()
+            return
+        }
+        var record = record(of: session, samples: samples)
+        record.transcriptionTime = transcriptionTime
+        let pieces = DictationPiece.arrange(heard, drawings: session.drawings)
+        await deliver(pieces, heard: heard, session: session, record: record, samples: samples)
+    }
+
+    private func soundTheEnd() {
         if settings.dictationPlaysSounds {
             audioDucker.restoreImmediately()
             cues.play(.stop, set: options.soundSet, volume: options.soundVolume)
         } else {
             audioDucker.end()
         }
-        session.stopListening()
-        sketcher?.finish()
-        transcriptionTask = Task { [weak self] in await self?.complete(session) }
-    }
-
-    private func complete(_ session: DictationSession) async {
-        // What is with the model finishes first: its audio must be neither lost nor pasted twice.
-        await session.inserter?.finish()
-        await session.background?.waitUntilStopped()
-        await capture.waitForTail()
-        guard self.session === session else { return }
-        let samples = await capture.stop()
-        // Queued phrases land first: reset would drop them, and the rest spaces after them.
-        if session.inserter?.text.isEmpty == false { await injector.drain() }
-        if session.draws { await sketcher?.settle() }
-        guard self.session === session else { return }
-
-        let started = ContinuousClock.now
-        let offset = min(session.inserter?.offset ?? 0, samples.count)
-        let heard: DictationTranscript
-        do {
-            if samples.count - offset < Self.shortestSpeech {
-                heard = DictationTranscript("")
-            } else if let background = session.background {
-                heard = try await background.finish(samples)
-            } else {
-                heard = try await hear(Array(samples[offset...]), session)
-            }
-        } catch {
-            guard self.session === session else { return }
-            var record = record(of: session, samples: samples)
-            record.fallback = error.localizedDescription
-            save(record, session: session, samples: samples)
-            reset(cancelTranscription: false)
-            showMessage(error.localizedDescription, .danger)
-            return
-        }
-        guard self.session === session else { return }
-        guard !heard.text.isBlank || !session.drawings.isEmpty else {
-            finishWithoutRemainder(session, samples: samples)
-            return
-        }
-        var record = record(of: session, samples: samples)
-        record.transcriptionTime = Self.seconds(since: started)
-        let pieces = DictationPiece.arrange(
-            heard, drawings: session.drawings, offset: Double(offset) / Double(DictationWire.sampleRate))
-        await deliver(pieces, heard: heard, session: session, record: record, samples: samples)
     }
 
     private func deliver(
@@ -675,7 +653,6 @@ final class DictationCoordinator {
         record: DictationRecord, samples: [Float]
     ) async {
         var record = record
-        let live = session.inserter?.text ?? ""
         var context = DictationContext()
         if session.profile.rewrites {
             await session.contextTask?.value
@@ -686,16 +663,14 @@ final class DictationCoordinator {
             pieces, profile: session.profile, context: context, library: library.library)
         guard self.session === session else { return }
         let destination = destination(for: session)
-        let formatted = format(written, session: session, isPasted: destination.pastes)
+        let formatted = delivery.format(written, for: session, isPasted: destination.pastes)
         guard !formatted.isEmpty else {
-            finishWithoutRemainder(session, samples: samples)
+            finishWithoutWords()
             return
         }
-        let assembled = (live.isEmpty ? [] : [.text(live)]) + formatted
-        record.transcript = (live.isEmpty ? "" : live + " ") + heard.text
-        record.text = assembled.compactMap(\.text).joined()
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        record.segments = live.isEmpty ? heard.segments : []
+        record.transcript = heard.text
+        record.text = formatted.compactMap(\.text).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+        record.segments = heard.segments
         record.prompt = outcome.prompt
         record.rewriteTime = outcome.rewriteTime
         record.languageModel = outcome.languageModel
@@ -711,7 +686,7 @@ final class DictationCoordinator {
             return
         }
         guard destination.pastes else {
-            copy(assembled)
+            delivery.copy(formatted)
             reset(cancelTranscription: false)
             finished()
             if options.showsCopiedNotice {
@@ -720,14 +695,13 @@ final class DictationCoordinator {
             explainFailedRewrite(outcome)
             return
         }
-        insert(
-            pastable(formatted, session: session)[...], session: session,
+        delivery.paste(
+            formatted, for: session, isValid: { [weak self] in self?.session === session },
             onDelivered: { [weak self] in
                 guard let self, self.session === session else { return }
-                if destination.copies { copy(assembled) }
+                if destination.copies { delivery.copy(formatted) }
                 reset(cancelTranscription: false)
                 finished()
-                reportLostPhrases(session)
                 explainFailedRewrite(outcome)
             },
             onFailed: { [weak self] in
@@ -738,7 +712,7 @@ final class DictationCoordinator {
                     showMessage(String(localized: "Couldn't paste dictation into this app"), .danger)
                 } else {
                     // Speech is hard to repeat word for word, so it is never just dropped.
-                    copy(assembled)
+                    delivery.copy(formatted)
                     showMessage(
                         String(localized: "Couldn't paste into this app, so your words are on the clipboard"),
                         .danger)
@@ -746,92 +720,9 @@ final class DictationCoordinator {
             })
     }
 
-    private func format(
-        _ pieces: [DictationPiece], session: DictationSession, isPasted: Bool
-    ) -> [DictationPiece] {
-        var hasText = false
-        return pieces.compactMap { piece in
-            guard let text = piece.text else { return piece }
-            // An edited selection is exact; anything else has to sit well next to its neighbours.
-            guard !session.editsSelection else { return text.isEmpty ? nil : piece }
-            let formatted =
-                hasText
-                ? DictationTextFormatter.format(text, context: nil, adaptCapitalization: false)
-                : DictationTextFormatter.format(
-                    text, context: isPasted ? insertionContext(session) : nil,
-                    adaptCapitalization: adaptsCapitalization(session))
-            guard !formatted.isEmpty else { return nil }
-            defer { hasText = true }
-            return .text(hasText ? " " + formatted : formatted)
-        }
-    }
-
-    /// A terminal takes no pictures, but the agents that run in one open a path they are given.
-    private func pastable(_ pieces: [DictationPiece], session: DictationSession) -> [DictationPiece] {
-        guard !session.drawings.isEmpty else { return pieces }
-        let bundleID = session.context.bundleID ?? session.target?.externalApp?.bundleIdentifier
-        guard DictationAppCategory.terminal.matches(bundleID: bundleID, host: nil) else { return pieces }
-        return [.text(DictationPiece.flattened(pieces, path: DictationPasteboard.temporaryPath))]
-    }
-
-    /// One after another, since a piece that didn't land must stop the ones behind it.
-    private func insert(
-        _ pieces: ArraySlice<DictationPiece>, session: DictationSession,
-        onDelivered: @escaping @MainActor () -> Void, onFailed: @escaping @MainActor () -> Void
-    ) {
-        guard let piece = pieces.first else {
-            onDelivered()
-            return
-        }
-        let rest = pieces.dropFirst()
-        let submits = session.submits && rest.isEmpty
-        let isValid: @MainActor () -> Bool = { [weak self] in self?.session === session }
-        let next: @MainActor () -> Void = { [weak self] in
-            self?.insert(rest, session: session, onDelivered: onDelivered, onFailed: onFailed)
-        }
-        switch piece {
-        case .text(let text):
-            injector.deliver(
-                InjectedText(text, isTyped: options.typesText, submits: submits), target: session.target,
-                expectedKeyword: nil, keywordLength: 0, automaticGeneration: nil, isValid: isValid,
-                onDelivered: next, onFailed: onFailed)
-        case .drawing(let image):
-            injector.deliver(
-                png: image, target: session.target, submits: submits, isValid: isValid,
-                onDelivered: next, onFailed: onFailed)
-        }
-    }
-
-    private func copy(_ pieces: [DictationPiece]) {
-        if pieces.contains(where: { $0.image != nil }) {
-            copyDrawings(pieces)
-        } else {
-            copyText(pieces.compactMap(\.text).joined())
-        }
-    }
-
-    private func finishWithoutRemainder(_ session: DictationSession, samples: [Float]) {
-        let live = session.inserter?.text ?? ""
-        let destination = destination(for: session)
-        if !live.isEmpty {
-            var record = record(of: session, samples: samples)
-            record.transcript = live
-            record.text = live.trimmingCharacters(in: .whitespacesAndNewlines)
-            save(record, session: session, samples: samples)
-        }
+    private func finishWithoutWords() {
         reset(cancelTranscription: false)
-        if live.isEmpty {
-            showMessage(String(localized: "No speech was recorded"), .danger)
-            return
-        }
-        finished()
-        if destination.copies { copyText(live) }
-        reportLostPhrases(session)
-    }
-
-    private func reportLostPhrases(_ session: DictationSession) {
-        guard session.inserter?.deliveryFailed == true else { return }
-        showMessage(String(localized: "Couldn't paste some dictation into this app"), .danger)
+        showMessage(String(localized: "No speech was recorded"), .danger)
     }
 
     /// Said once: the words arrived anyway, and hearing about it every time would grate.
@@ -852,27 +743,11 @@ final class DictationCoordinator {
         }
     }
 
-    private func insertionContext(_ session: DictationSession) -> DictationTextFormatter.Context? {
-        if let inserter = session.inserter { return inserter.context() }
-        return DictationInsertionContext.read(in: session.target)
-    }
-
-    private func adaptsCapitalization(_ session: DictationSession) -> Bool {
-        session.profile.adaptsCapitalization(default: settings.dictationAdaptsCapitalization)
-    }
-
     // MARK: History
 
     private func record(of session: DictationSession, samples: [Float]) -> DictationRecord {
-        var record = DictationRecord()
-        record.date = session.startedAt
-        record.duration = Double(samples.count) / Double(DictationWire.sampleRate)
-        record.profileID = session.profile.id
-        record.profileName = session.profile.title
-        record.applicationName = session.context.applicationName ?? session.target?.externalApp?.localizedName
-        record.bundleID = session.context.bundleID ?? session.target?.externalApp?.bundleIdentifier
-        record.voiceModel = (installedModel(for: session.profile) ?? settings.dictationModel).title
-        return record
+        session.record(
+            samples: samples, voiceModel: installedModel(for: session.profile) ?? settings.dictationModel)
     }
 
     private func save(_ record: DictationRecord, session: DictationSession, samples: [Float]) {
@@ -895,8 +770,9 @@ final class DictationCoordinator {
         cancel()
     }
 
-    /// Escape on a long recording asks first; a second press means it.
+    /// Escape puts the pen down first. On a long recording it then asks; a second press means it.
     func requestCancel() {
+        if phase == .listening, sketcher?.stopDrawing() == true { return }
         guard let session, options.confirmsCancel, phase == .listening, !panel.state.asksToDiscard,
             Date.now.timeIntervalSince(session.startedAt) > Self.confirmsCancelAfter
         else {
@@ -922,11 +798,7 @@ final class DictationCoordinator {
     private func togglePanelStyle() {
         library.update { $0.options.panelStyle = $0.options.panelStyle == .classic ? .mini : .classic }
         refreshPanel()
-        // Live text is only worked out for the window that shows it.
-        guard phase == .listening, let session, !session.isArmed else { return }
-        session.background?.cancel()
-        session.background = nil
-        listen(session)
+        if phase == .listening, let session, !session.isArmed { showText(of: session) }
     }
 
     /// The window can lead to Settings and the history, which this feature doesn't own.
@@ -964,7 +836,7 @@ final class DictationCoordinator {
     }
 
     private func reset(cancelTranscription: Bool = true) {
-        session?.stopListening()
+        session?.transcriber?.cancel()
         session?.contextTask?.cancel()
         if session?.draws == true { sketcher?.cancel() }
         let receiver = session?.receiver
@@ -976,6 +848,7 @@ final class DictationCoordinator {
         field = nil
         phase = .idle
         panel.state.phase = .idle
+        panel.state.isPenOn = false
         panel.state.asksToDiscard = false
         panel.close()
         audioDucker.end()
@@ -993,6 +866,7 @@ final class DictationCoordinator {
             (session?.profile).map {
                 $0.rewrites && ($0.usesApplication || $0.usesSelection || $0.usesClipboard)
             } ?? false
+        panel.state.canDraw = session.map(canDraw) ?? false
         panel.state.style = options.panelStyle
         panel.state.staysVisible = options.staysVisible && settings.dictationEnabled
         panel.refresh()

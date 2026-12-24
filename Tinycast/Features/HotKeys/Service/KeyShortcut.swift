@@ -51,6 +51,10 @@ struct KeyShortcut: Hashable, Sendable {
         return carbon
     }
 
+    /// Dictation's own suggestion for Draw on Screen, next to Globe for talking.
+    static let globeD = KeyShortcut(
+        carbonKeyCode: kVK_ANSI_D, carbonModifiers: carbonModifiers(from: .function))
+
     // MARK: - The Hyper chord
 
     /// ⌃⌥⌘, plus ⇧ when Include Shift is on — the one place the chord is spelled out.

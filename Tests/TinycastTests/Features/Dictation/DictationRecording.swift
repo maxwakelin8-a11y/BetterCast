@@ -24,7 +24,12 @@ final class DictationRecording {
     private var replies: AsyncStream<Transcript>.Iterator
     private let transcriber: Transcriber
 
-    init(preset: DictationProfile.Preset = .message) throws {
+    init(
+        preset: DictationProfile.Preset = .message,
+        pace: @escaping @MainActor (Duration) async throws -> Void = { _ in
+            try await Task.sleep(for: .seconds(3600))
+        }
+    ) throws {
         prefs = try ScratchDefaults("dictation-field")
         files = try ScratchDirectory("dictation-field")
         history = DictationHistoryStore(directory: files.url.appending(path: "history"))
@@ -35,7 +40,6 @@ final class DictationRecording {
         settings.dictationDestination = .copy
         settings.dictationAdaptsCapitalization = true
         settings.dictationPlaysSounds = true
-        settings.dictationLiveInsertion = false
         self.settings = settings
 
         library.update { $0.profiles[0].preset = preset }
@@ -66,7 +70,7 @@ final class DictationRecording {
             transcribe: { _, _, _, _ in await transcriber.request() },
             currentTarget: { nil }, copyText: { output.copies.append($0) },
             copyDrawings: { output.drawings.append($0) }, wait: clock.suspend,
-            pace: { _ in try await Task.sleep(for: .seconds(3600)) },
+            pace: pace,
             confirmEnable: { false }, showMessage: { message, _ in output.messages.append(message) })
     }
 
@@ -114,18 +118,19 @@ final class DictationRecording {
         private(set) var isRecording = false
         private(set) var stopCount = 0
         private var liveSamples: [Float] = []
+        /// Runs while the last word is still coming in.
+        var onTail: () async -> Void = {}
 
         func start(microphoneID: String?) async throws { isRecording = true }
         func stop() async -> [Float] {
             isRecording = false
             stopCount += 1
-            return [Float](repeating: 0, count: 1_600)
+            return liveSamples.isEmpty ? [Float](repeating: 0, count: 1_600) : liveSamples
         }
 
         func snapshot() -> [Float] { liveSamples }
-        func stageLiveChunk() {
-            liveSamples = [Float](repeating: 0.5, count: 32_000) + [Float](repeating: 0, count: 16_000)
-        }
+        func waitForTail() async { await onTail() }
+        func stage(_ samples: [Float]) { liveSamples = samples }
     }
 
     @MainActor
@@ -145,14 +150,28 @@ final class DictationRecording {
         /// Handed over only once the recording has ended, like a slow screenshot.
         var late: DictationDrawing?
         private(set) var isWatching = false
+        private(set) var isPenOn = false
         private(set) var draw: ((DictationDrawing) -> Void)?
+        private var onPen: ((Bool) -> Void)?
 
         func begin(
             time: @escaping @MainActor () -> Double,
-            onDrawing: @escaping @MainActor (DictationDrawing) -> Void
+            onDrawing: @escaping @MainActor (DictationDrawing) -> Void,
+            onPen: @escaping @MainActor (Bool) -> Void
         ) {
             isWatching = true
             draw = onDrawing
+            self.onPen = onPen
+        }
+
+        func setPen(_ isOn: Bool) {
+            isPenOn = isOn
+            onPen?(isOn)
+        }
+
+        func stopDrawing() -> Bool {
+            defer { if isPenOn { setPen(false) } }
+            return isPenOn
         }
 
         func finish() { isWatching = false }

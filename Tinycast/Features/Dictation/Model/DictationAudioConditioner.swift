@@ -51,15 +51,6 @@ enum DictationAudioConditioner {
         return result
     }
 
-    /// Whether nothing was said in `range`, measured against how loud the rest is.
-    static func isQuiet(_ samples: [Float], in range: Range<Int>) -> Bool {
-        let range = range.clamped(to: samples.indices)
-        guard !range.isEmpty else { return true }
-        let speech = percentile(frameLevels(samples), 0.95)
-        let limit = max(speech * 0.05, 0.0008)
-        return frameLevels(Array(samples[range])).allSatisfy { $0 < limit }
-    }
-
     private static func cuttingSilence(_ samples: [Float], levels: [Float]) -> DictationConditionedAudio {
         let floor = percentile(levels, 0.1)
         let speech = percentile(levels, 0.95)

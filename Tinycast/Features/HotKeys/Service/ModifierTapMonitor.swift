@@ -84,6 +84,8 @@ final class ModifierTapMonitor: HealthCheckable {
     @ObservationIgnored private var pendingBinding: HotKeyBinding?
     private var globeDown = false
     private var holdKey: ModifierKey?
+    /// Keys that mean something to a confirmed hold, so pressing one doesn't make it a chord.
+    private var holdCompanions: Set<Int> = []
     /// When the current hold was confirmed, on the system uptime clock.
     private var holdingSince: TimeInterval?
     /// How long after confirmation a key still reads as a shortcut rather than as typing.
@@ -120,7 +122,10 @@ final class ModifierTapMonitor: HealthCheckable {
     }
 
     /// Modifier-only bindings currently assigned; an empty set tears the tap down entirely.
-    func update(bound: Set<HotKeyBinding>, holdKey: ModifierKey? = nil) {
+    func update(
+        bound: Set<HotKeyBinding>, holdKey: ModifierKey? = nil, holdCompanions: Set<Int> = []
+    ) {
+        self.holdCompanions = holdCompanions
         guard bound != self.bound || holdKey != self.holdKey else { return }
         self.bound = bound
         self.holdKey = holdKey
@@ -159,7 +164,9 @@ final class ModifierTapMonitor: HealthCheckable {
                 // Return and Escape belong to the dictation panel while a hold is active.
                 let endsDictation = [kVK_Return, kVK_ANSI_KeypadEnter, kVK_Escape].contains(keyCode)
                 let isClick = keyCode < 0
-                guard !endsDictation, !isClick, now - holdingSince < Self.chordWindow else { return }
+                guard !endsDictation, !isClick, !holdCompanions.contains(keyCode),
+                    now - holdingSince < Self.chordWindow
+                else { return }
             }
             modifierDetector.cancel()
             cancelPendingSingle()

@@ -46,17 +46,6 @@ extension DictationSuite {
             #expect(DictationTextFormatter.format("world", context: context) == " World ")
         }
 
-        @Test(arguments: [
-            (" world peace", "Hello world", " peace"), ("theatre tickets", "said the", "theatre tickets"),
-            (" world", "Hello world", ""), ("good morning", "Hello world", "good morning"),
-            (" hello", "", " hello"), ("Für, Jonathan", "kein kuchen für", " Jonathan"),
-            ("ein Kuchen für Jonathan", "aber kein Kuchen für", " Jonathan"),
-            ("äh also weiter gehts", "und dann", "äh also weiter gehts")
-        ])
-        func echoOfThePreviousWordsIsStripped(_ text: String, _ previous: String, _ expected: String) {
-            #expect(DictationTextFormatter.stripEcho(text, after: previous) == expected)
-        }
-
         // MARK: Models
 
         @Test(arguments: DictationModel.allCases)

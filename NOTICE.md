@@ -390,3 +390,41 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Dictation: listening at pauses, and drawing
+
+Dictation follows **Hex** by Christopher Langton and Anomaly, <https://github.com/anomalyco/hex>, which is
+MIT licensed. The Swift is BetterCast's own, but these parts follow Hex's design, most with its thresholds:
+telling speech from the room, transcribing at the pauses, mending a cut sentence, how long to listen after the
+key comes up, and the smoothing, width and look of the ink. The files that follow it:
+
+- `Tinycast/Features/Dictation/Model/` contains `DictationSpeechLevel.swift`, `DictationPauseListener.swift`,
+  `DictationSeams.swift`, `DictationReleaseTail.swift`, `DictationPen.swift` and `DictationInk.swift`
+- `Tinycast/Features/Dictation/Service/DictationPieceTranscriber.swift`
+- `Tinycast/Features/Dictation/UI/DictationInkPanel.swift`
+
+Its licence notice:
+
+```
+MIT License
+
+Copyright (c) 2026 Christopher Langton
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

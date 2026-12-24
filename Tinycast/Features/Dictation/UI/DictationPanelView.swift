@@ -86,6 +86,7 @@ struct DictationPanelView: View {
             HStack(spacing: Theme.Spacing.sm) {
                 cancelButton
                 Spacer(minLength: 0)
+                penButton
                 expandButton
                 Spacer(minLength: 0)
                 stopButton
@@ -113,6 +114,7 @@ struct DictationPanelView: View {
                         .font(.caption)
                         .help("This mode reads the app you are in")
                 }
+                penButton
                 expandButton
                 cancelButton
                 stopButton
@@ -186,6 +188,15 @@ struct DictationPanelView: View {
         .help("Change mode")
     }
 
+    @ViewBuilder
+    private var penButton: some View {
+        if state.canDraw, state.phase == .listening {
+            DictationPanelButton(
+                state.isPenOn ? "Stop drawing" : "Draw on the screen", symbol: "pencil.tip",
+                isOn: state.isPenOn, action: state.actions.togglePen)
+        }
+    }
+
     private var expandButton: some View {
         DictationPanelButton(
             state.style == .classic ? "Make smaller" : "Expand",
@@ -217,12 +228,14 @@ struct DictationPanelView: View {
 private struct DictationPanelButton: View {
     let title: LocalizedStringKey
     let symbol: String
+    let isOn: Bool
     let action: () -> Void
     @State private var hovering = false
 
-    init(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) {
+    init(_ title: LocalizedStringKey, symbol: String, isOn: Bool = false, action: @escaping () -> Void) {
         self.title = title
         self.symbol = symbol
+        self.isOn = isOn
         self.action = action
     }
 
@@ -230,14 +243,21 @@ private struct DictationPanelButton: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(hovering ? Theme.Colors.textPrimary : Theme.Colors.textSecondary)
+                .foregroundStyle(color)
                 .frame(width: Theme.Size.dictationButton, height: Theme.Size.dictationButton)
+                .background(isOn ? Color(nsColor: Theme.Colors.dictationInk) : .clear, in: .circle)
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(title)
         .accessibilityLabel(title)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private var color: Color {
+        if isOn { return .white }
+        return hovering ? Theme.Colors.textPrimary : Theme.Colors.textSecondary
     }
 }
 

@@ -76,6 +76,50 @@ extension DictationSuite {
             #expect(recording.output.copies == ["Hands free"])
         }
 
+        @Test func drawingWhileHoldingLetsGoOfTheKey() async throws {
+            let recording = try recording()
+            defer { recording.shutdown() }
+            try await arm(recording)
+            recording.coordinator.pressed()
+            recording.coordinator.toggleDrawing()
+            #expect(recording.sketcher.isPenOn)
+            recording.coordinator.released()
+            #expect(recording.capture.isRecording)
+
+            // Space only ever turns the pen on.
+            recording.panel.state.actions.draw()
+            #expect(recording.sketcher.isPenOn && recording.capture.isRecording)
+            recording.coordinator.toggleDrawing()
+            try await recording.finishTranscript("Look here")
+            #expect(recording.output.copies == ["Look here"])
+        }
+
+        /// The tap monitor and Carbon report the same chord, in either order.
+        @Test(arguments: [true, false])
+        func drawingRightAwayStartsARecordingWithThePenOn(_ cancelsFirst: Bool) async throws {
+            let recording = try recording()
+            defer { recording.shutdown() }
+            try await arm(recording)
+            if cancelsFirst { recording.coordinator.holdCancelled() }
+            recording.coordinator.toggleDrawing()
+            if !cancelsFirst { recording.coordinator.holdCancelled() }
+            await (try #require(recording.coordinator.startTask)).value
+            #expect(recording.capture.isRecording && recording.sketcher.isPenOn)
+            #expect(recording.panel.isVisible)
+        }
+
+        @Test func spaceDrawsWithoutTheKeyHeld() async throws {
+            let recording = try recording()
+            defer { recording.shutdown() }
+            recording.panel.state.actions.draw()
+            #expect(!recording.sketcher.isPenOn)
+            try await arm(recording)
+            recording.coordinator.pressed()
+            recording.panel.state.actions.draw()
+            recording.coordinator.released()
+            #expect(recording.sketcher.isPenOn && recording.capture.isRecording)
+        }
+
         @Test func anotherShortcutOnTheSameKeyDiscardsTheHold() async throws {
             let recording = try recording()
             defer { recording.shutdown() }

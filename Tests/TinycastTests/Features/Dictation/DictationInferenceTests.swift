@@ -29,7 +29,7 @@ extension DictationSuite {
             #expect(levels == waveform.levels(for: tone.suffix(512)))
         }
 
-        // MARK: Audio chunks and live cuts
+        // MARK: Audio chunks
 
         struct Samples: Sendable, CustomTestStringConvertible {
             let count: Int
@@ -60,34 +60,6 @@ extension DictationSuite {
 
         @Test func noAudioHasNoChunks() {
             #expect(DictationAudioChunks.ranges(in: [], maximum: 240_000).isEmpty)
-        }
-
-        private static let live = Samples(count: 48_000, pause: 40_000..<43_200)
-
-        @Test(arguments: [
-            (live, 0, 48_000, 41_600), (Samples(count: 48_000), 0, 48_000, 46_400),
-            (live, 46_400, 48_000, 46_400), (Samples(count: 0), 0, 0, 0)
-        ])
-        func liveCut(_ samples: Samples, _ start: Int, _ end: Int, _ cut: Int) {
-            #expect(DictationAudioChunks.liveCut(in: samples.values, from: start, to: end) == cut)
-        }
-
-        private static let steady = Samples(count: 100_000, pause: 80_000..<83_200)
-
-        @Test(arguments: [
-            (steady, 90_000, 81_520), (Samples(count: 100_000), 90_000, 58_000), (steady, 10_000, 0)
-        ])
-        func liveOverlapStart(_ samples: Samples, _ start: Int, _ overlap: Int) {
-            #expect(DictationAudioChunks.liveOverlapStart(in: samples.values, before: start) == overlap)
-        }
-
-        @Test(arguments: [
-            (Samples(count: 48_000, pause: 32_000..<48_000), true), (Samples(count: 48_000), false),
-            (Samples(count: 48_000, level: 0), false), (Samples(count: 16_000), false)
-        ])
-        func endsInPause(_ samples: Samples, _ pauses: Bool) {
-            #expect(
-                DictationAudioChunks.endsInPause(in: samples.values, from: 0, to: samples.count) == pauses)
         }
     }
 }

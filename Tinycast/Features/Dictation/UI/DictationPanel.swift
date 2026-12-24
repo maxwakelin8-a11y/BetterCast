@@ -7,6 +7,7 @@ private final class DictationPanel: NSPanel, AnimatedPanel {
     var onSend: (() -> Void)?
     var onCancel: (() -> Void)?
     var onCycle: ((Int) -> Void)?
+    var onDraw: (() -> Void)?
     /// The resting pill must never take typing from the app underneath.
     var takesKeys = false
 
@@ -37,6 +38,9 @@ private final class DictationPanel: NSPanel, AnimatedPanel {
                 return
             case kVK_Escape:
                 if !event.isARepeat { onCancel?() }
+                return
+            case kVK_Space where event.modifierFlags.isDisjoint(with: [.command, .option, .control, .shift]):
+                if !event.isARepeat { onDraw?() }
                 return
             case kVK_LeftArrow, kVK_UpArrow: onCycle?(-1); return
             case kVK_RightArrow, kVK_DownArrow: onCycle?(1); return
@@ -142,6 +146,7 @@ final class DictationPanelController: DictationPanelPresenting {
         panel.onAccept = { [weak self] in self?.onAccept?() }
         panel.onSend = { [weak self] in self?.state.actions.send() }
         panel.onCancel = { [weak self] in self?.onCancel?() }
+        panel.onDraw = { [weak self] in self?.state.actions.draw() }
         panel.onCycle = { [weak self] in self?.state.actions.cycleMode($0) }
         return panel
     }
