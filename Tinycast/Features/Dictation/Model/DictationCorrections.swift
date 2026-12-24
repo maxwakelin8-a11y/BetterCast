@@ -59,10 +59,9 @@ enum DictationCorrections {
         private static let longestTakenBack = 8
         private static let longestCue = 6
         private static let longestReplacement = 4
-        /// These never mean anything but a correction; "no", "sorry" or "I mean" often do.
+        /// These never mean anything but a correction; "no, sorry" is also how people turn someone down.
         private static let plainCues = [
-            ["scratch", "that"], ["make", "that"], ["make", "it"], ["no", "wait"], ["wait", "no"],
-            ["no", "sorry"], ["sorry", "no"], ["hmm", "no"], ["or", "no"], ["or", "actually"], ["no", "actually"]
+            ["scratch", "that"], ["make", "that"], ["make", "it"], ["or", "no"], ["or", "actually"]
         ]
         private static let cueWords: Set<String> = [
             "no", "nope", "sorry", "wait", "actually", "hmm", "rather", "scratch", "make", "mean", "meant",

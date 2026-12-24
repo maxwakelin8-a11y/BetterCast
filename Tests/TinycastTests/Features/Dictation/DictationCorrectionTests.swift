@@ -42,7 +42,9 @@ extension DictationSuite {
             ("Order three pizzas, actually make that four, and drinks.", "Order four pizzas, and drinks."),
             ("The meeting is Tuesday. No, Wednesday.", "The meeting is Wednesday."),
             ("Monday, no, Tuesday, with Tom, sorry, Tim.", "Tuesday, with Tim."),
-            ("It lands at seven, no, it lands at eight.", "It lands at eight.")
+            ("It lands at seven, no, it lands at eight.", "It lands at eight."),
+            ("Call Tom, no, actually, Tim.", "Call Tim."), ("Leave at nine no sorry ten.", "Leave at ten."),
+            ("Monday, no, sorry, Tuesday.", "Tuesday.")
         ])
         func takingWordsBackIsBelieved(_ said: String, _ answer: String) {
             #expect(DictationCorrections.accepted(answer, for: said) == answer)
@@ -71,7 +73,15 @@ extension DictationSuite {
             ("Tell Tom I'm late, sorry, I missed the bus.", "Tell Tom I missed the bus."),
             ("It works on my phone, actually, it works everywhere.", "It works everywhere."),
             ("Good idea, actually, very good idea.", "Very good idea."),
-            ("Thanks, no, I'm fine.", "I'm fine.")
+            ("Thanks, no, I'm fine.", "I'm fine."),
+            ("Hi Tom. No, sorry, I'm working on Friday.", "I'm working on Friday."),
+            ("She isn't coming, no, sorry, she has work.", "She has work."),
+            ("I said no, sorry, I'm away.", "I'm away."),
+            ("I told him no. Sorry, I was tired.", "I was tired."),
+            ("He said no, actually he's busy.", "He's busy."),
+            ("I can't today, sorry, no, I have plans.", "I have plans."),
+            ("He's away this week, wait, no, I can cover it.", "I can cover it."),
+            ("He's away, no wait, I can cover it.", "I can cover it.")
         ])
         func anOrdinaryNoOrSorryTakesNothingBack(_ said: String, _ answer: String) {
             #expect(DictationCorrections.accepted(answer, for: said) == nil)
@@ -86,6 +96,8 @@ extension DictationSuite {
                 #expect(DictationCorrections.accepted(said + "end", for: said + "no no end") == nil)
                 let noes = String(repeating: "no, ", count: 200)
                 #expect(DictationCorrections.accepted("No, yes.", for: noes) == nil)
+                let cues = String(repeating: "scratch that ", count: 30)
+                #expect(DictationCorrections.accepted(cues + "blue", for: cues + "red blue") == nil)
             }
             #expect(time < .seconds(2))
         }
