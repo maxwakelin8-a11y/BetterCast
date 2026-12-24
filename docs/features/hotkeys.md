@@ -166,7 +166,7 @@ Dictation's hold-to-talk mode reserves its single physical modifier across both 
 **pressed** after 250 ms held alone, so ordinary modifier+key chords never start a dictation. A quicker
 release is a **tap**, reported with whether it completes a double tap; Dictation uses that to record
 hands-free and to finish. Within the first second of a hold another key still cancels it, since that is
-a slow chord. After that only the release ends it: clicks, Shift, Return and Escape never cancel, because
+a slow chord, except Space and the Globe chord of Draw on Screen, which turn the pen on. After that only the release ends it: clicks, Shift, Return and Escape never cancel, because
 people click, draw and answer the panel while they talk. A tap macOS disables finishes the hold instead of
 losing it. Pausing, rebinding, disabling Dictation and session changes cancel any hold.
 

@@ -34,6 +34,8 @@ final class DictationDisplayState {
         var keep: () -> Void = {}
         var selectMode: (UUID) -> Void = { _ in }
         var cycleMode: (Int) -> Void = { _ in }
+        var togglePen: () -> Void = {}
+        var draw: () -> Void = {}
         var toggleStyle: () -> Void = {}
         var openSettings: () -> Void = {}
         var openHistory: () -> Void = {}
@@ -50,6 +52,8 @@ final class DictationDisplayState {
     /// Cancelling a long recording asks once before it is thrown away.
     var asksToDiscard = false
     var drawings = 0
+    var canDraw = false
+    var isPenOn = false
     /// The mode will see the app, selection or clipboard, which someone may want to know.
     var usesContext = false
     var isHovering = false

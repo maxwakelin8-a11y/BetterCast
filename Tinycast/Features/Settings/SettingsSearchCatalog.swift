@@ -415,7 +415,6 @@ enum SettingsSearchCatalog {
         .init(.dictationCleanup, "Spoken formatting", keywords: ["new line", "paragraph", "quote"]),
         .init(.dictationOutput, "When finished"),
         .init(.dictationOutput, "Adapt capitalization", keywords: ["uppercase", "lowercase", "sentence"]),
-        .init(.dictationOutput, "Insert while recording", keywords: ["live", "streaming", "chunk", "pause"]),
         .init(.dictationOutput, "Type the text", keywords: ["keypress", "simulate", "keyboard"]),
         .init(.dictationOutput, "Hold Shift to send", keywords: ["return", "enter", "submit"]),
         .init(.dictationOutput, "Keep out of clipboard history", keywords: ["privacy", "manager"]),

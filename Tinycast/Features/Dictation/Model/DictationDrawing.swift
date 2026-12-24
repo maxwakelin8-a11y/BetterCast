@@ -23,7 +23,7 @@ enum DictationPiece: Equatable, Sendable {
 
     /// Each drawing follows the sentence it was drawn during, so no sentence is ever split.
     static func arrange(
-        _ transcript: DictationTranscript, drawings: [DictationDrawing], offset: Double = 0
+        _ transcript: DictationTranscript, drawings: [DictationDrawing]
     ) -> [DictationPiece] {
         let drawings = drawings.sorted { $0.time < $1.time }
         guard !drawings.isEmpty, !transcript.segments.isEmpty else {
@@ -38,7 +38,7 @@ enum DictationPiece: Equatable, Sendable {
             sentences = []
         }
         for segment in transcript.segments {
-            while let next = waiting.first, next.time - offset <= segment.start {
+            while let next = waiting.first, next.time <= segment.start {
                 endText()
                 pieces.append(.drawing(next.image))
                 waiting.removeFirst()
@@ -66,8 +66,6 @@ enum DictationPiece: Equatable, Sendable {
 
 /// Lines drawn close together, in points from the top left of the display they are on.
 struct DictationSketch: Equatable, Sendable {
-    static let lineWidth: CGFloat = 4
-    static let outlineWidth: CGFloat = 8
     private static let smallestArea = CGSize(width: 240, height: 160)
 
     var strokes: [[CGPoint]] = []
@@ -92,18 +90,5 @@ struct DictationSketch: Equatable, Sendable {
             y: min(max(bounds.midY - height / 2, 0), display.height - height),
             width: width, height: height
         ).integral.intersection(CGRect(origin: .zero, size: display))
-    }
-
-    /// Curves through the midpoints, since the raw points show every wobble of the hand.
-    static func path(through points: [CGPoint]) -> CGPath {
-        let path = CGMutablePath()
-        guard let first = points.first, let last = points.last else { return path }
-        path.move(to: first)
-        for (point, next) in zip(points.dropFirst(), points.dropFirst(2)) {
-            path.addQuadCurve(
-                to: CGPoint(x: (point.x + next.x) / 2, y: (point.y + next.y) / 2), control: point)
-        }
-        path.addLine(to: last)
-        return path
     }
 }

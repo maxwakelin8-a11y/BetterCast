@@ -620,7 +620,7 @@ enum Theme {
 
     enum Colors {
         /// Lines drawn on the screen and in its screenshots, which have no light or dark side.
-        static let dictationInk = NSColor(srgbRed: 1, green: 0.2, blue: 0.24, alpha: 1)
+        static let dictationInk = NSColor(srgbRed: 1, green: 0.23, blue: 0.19, alpha: 1)
 
         /// Resolves against the window's `effectiveAppearance`, so a token repaints on its own.
         static func adaptive(dark: NSColor, light: NSColor) -> Color {

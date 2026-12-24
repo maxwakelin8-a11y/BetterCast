@@ -117,7 +117,18 @@ final class DictationCapture: DictationCapturing {
         Self.device(microphoneID).map(Self.isBluetooth) ?? false
     }
 
-    func waitForTail() async { try? await Task.sleep(for: .milliseconds(60)) }
+    func waitForTail() async {
+        guard let collector else { return }
+        let start = max(collector.snapshot().count - DictationReleaseTail.lead, 0)
+        let release = (collector.snapshot().count - start) / DictationSpeechLevel.frame
+        // Audio can stall, for instance when a headset disconnects, so the clock has the last word.
+        let deadline = ContinuousClock.now + DictationReleaseTail.longest + .milliseconds(200)
+        while ContinuousClock.now < deadline {
+            let sounds = DictationSpeechLevel.sounds(in: collector.snapshot(from: start))
+            if DictationReleaseTail.isOver(sounds, release: release) { return }
+            guard (try? await Task.sleep(for: .milliseconds(20))) != nil else { return }
+        }
+    }
 
     func setRaisesVolume(_ raises: Bool) { raisesVolume = raises }
 

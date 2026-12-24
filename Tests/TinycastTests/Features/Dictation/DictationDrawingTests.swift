@@ -23,13 +23,6 @@ extension DictationSuite {
                 ])
         }
 
-        @Test func drawingsMadeBeforeTheRemainderComeFirst() {
-            #expect(
-                DictationPiece.arrange(spoken, drawings: [first], offset: 10) == [
-                    .drawing(Data([1])), .text("Look here. And there.")
-                ])
-        }
-
         @Test func drawingsFollowTextWithoutTimes() {
             #expect(
                 DictationPiece.arrange(DictationTranscript("Look."), drawings: [first]) == [
@@ -120,11 +113,39 @@ extension DictationSuite {
             #expect(recording.coordinator.transcriptionTask != nil)
         }
 
+        @Test func escapePutsThePenDownBeforeItCancels() async throws {
+            let recording = try DictationRecording()
+            defer { recording.shutdown() }
+            try await begin(recording)
+            #expect(recording.panel.state.canDraw)
+            recording.panel.state.actions.togglePen()
+            #expect(recording.panel.state.isPenOn)
+            recording.coordinator.requestCancel()
+            #expect(!recording.panel.state.isPenOn)
+            #expect(recording.capture.isRecording)
+            recording.coordinator.requestCancel()
+            await recording.coordinator.stopTask?.value
+            #expect(!recording.capture.isRecording)
+        }
+
+        @Test func thePenButtonDrawsEvenWhenDrawingIsOff() async throws {
+            let recording = try DictationRecording()
+            defer { recording.shutdown() }
+            recording.library.update { $0.options.drawsOnScreen = false }
+            try await begin(recording)
+            #expect(!recording.sketcher.isWatching)
+            recording.panel.state.actions.togglePen()
+            #expect(recording.sketcher.isWatching && recording.sketcher.isPenOn)
+        }
+
         @Test func ourOwnEditorsHaveNoRoomForDrawings() async throws {
             let recording = try DictationRecording()
             defer { recording.shutdown() }
             try await recording.start(ComposerTextView())
             #expect(!recording.sketcher.isWatching)
+            #expect(!recording.panel.state.canDraw)
+            recording.panel.state.actions.togglePen()
+            #expect(!recording.sketcher.isPenOn)
         }
 
         @Test func theClipboardHoldsWordsAndEveryDrawing() throws {

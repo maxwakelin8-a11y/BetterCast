@@ -21,8 +21,7 @@ final class DictationSession {
     var receiver: ((String?) -> Void)?
     var context = DictationContext()
     var contextTask: Task<Void, Never>?
-    var inserter: DictationLiveInserter?
-    var background: DictationBackgroundTranscriber?
+    var transcriber: DictationPieceTranscriber?
     var draws = false
     var drawings: [DictationDrawing] = []
 
@@ -42,8 +41,17 @@ final class DictationSession {
         profile.preset == .assistant && context.selection?.isBlank == false
     }
 
-    func stopListening() {
-        inserter?.cancel()
-        background?.cancel()
+    var bundleID: String? { context.bundleID ?? target?.externalApp?.bundleIdentifier }
+
+    func record(samples: [Float], voiceModel: DictationModel) -> DictationRecord {
+        var record = DictationRecord()
+        record.date = startedAt
+        record.duration = Double(samples.count) / Double(DictationWire.sampleRate)
+        record.profileID = profile.id
+        record.profileName = profile.title
+        record.applicationName = context.applicationName ?? target?.externalApp?.localizedName
+        record.bundleID = bundleID
+        record.voiceModel = voiceModel.title
+        return record
     }
 }

@@ -61,6 +61,25 @@ extension HotKeysSuite {
             #expect(globe.events == [.armed, .pressed])
         }
 
+        @Test func theDrawingKeysKeepAConfirmedHold() async throws {
+            let globe = Globe()
+            globe.monitor.update(bound: [.globe], holdKey: .globe, holdCompanions: [kVK_ANSI_D])
+            try await globe.hold()
+            globe.key(kVK_ANSI_D, at: 0.4)
+            #expect(globe.events == [.armed, .pressed])
+            globe.key(kVK_ANSI_E, at: 0.5)
+            #expect(globe.events == [.armed, .pressed, .cancelled])
+        }
+
+        /// Until then Globe+D is an ordinary chord, which starts its own recording.
+        @Test func aDrawingKeyBeforeConfirmationIsAChord() {
+            let globe = Globe()
+            globe.monitor.update(bound: [.globe], holdKey: .globe, holdCompanions: [kVK_ANSI_D])
+            globe.globe(down: true, at: 0)
+            globe.key(kVK_ANSI_D, at: 0.1)
+            #expect(globe.events == [.armed, .cancelled])
+        }
+
         @Test func aChordBeforeConfirmationCancelsWhatWasArmed() {
             let globe = Globe()
             globe.globe(down: true, at: 0)

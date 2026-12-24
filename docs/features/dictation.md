@@ -1,17 +1,21 @@
 # Dictation
 
 Hold the Globe key, talk, let go, and the words land in the app in front. Dictation is off until it is
-turned on, runs on this Mac, and is English only. It is the part of BetterCast that is not Tinycast's.
+turned on, runs on this Mac, and is English only. It is the part of BetterCast that is not Tinycast's. How
+it listens and draws follows [Hex](https://github.com/anomalyco/hex); see [NOTICE.md](../../NOTICE.md).
 
-A recording goes through four steps, each its own type:
+A recording goes through five steps, each its own type:
 
-1. `DictationCapture` records 16 kHz mono, and `DictationAudioConditioner` drops long silences.
-2. `DictationModelStore` hands the samples to the helper, which runs Cohere Transcribe 2 or 2 Nano as a
-   4-bit GGUF on the GPU through [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp).
-3. `DictationProcessor` applies the vocabulary and the word rules (`DictationCleanup`), then asks a
+1. `DictationCapture` records 16 kHz mono.
+2. `DictationPieceTranscriber` has the recording transcribed at its pauses while the rest is still being
+   said, and sets every finished sentence aside.
+3. `DictationModelStore` hands the audio to the helper, which runs Cohere Transcribe 2 or 2 Nano as a 4-bit
+   GGUF on the GPU through [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp).
+4. `DictationProcessor` applies the vocabulary and the word rules (`DictationCleanup`), then asks a
    language model for a rewrite when the mode wants one.
-4. `DictationCoordinator` delivers the result through `TextInjector`, to the clipboard, or to whoever
-   asked for it.
+5. `DictationDelivery` puts the result into the app in front, onto the clipboard, or both.
+
+`DictationCoordinator` runs them, and owns the shortcut, the panel and the `DictationSession`.
 
 `Sources/DictationCore/` holds what the app and `Helpers/DictationHelper/` share: model metadata, audio
 segmentation and messages. `Packages/SpeechEngine` wraps a prebuilt static library, which
@@ -38,12 +42,12 @@ segmentation and messages. `Packages/SpeechEngine` wraps a prebuilt static libra
   never carried by a settings import.
 - **A hook never breaks its agent.** It always exits 0 and prints nothing when there is nobody to ask.
 - **Models live in the helper.** The app never links the engine, so stopping the helper frees all of it.
-- **`Model/` imports Foundation only.**
+- **`Model/` imports Foundation and CoreGraphics only.**
 
 ## Starting and stopping
 
 `HotKeyAction.dictation` uses the shared recorder and conflict handling. Turning Dictation on binds the
-Globe key to it, and double-tapped Left Shift to Draw on Screen, when nothing else has them.
+Globe key to it, and Globe+D to Draw on Screen, when nothing else has them.
 
 - **Hold to talk** (the default) takes a key combination or a single modifier. The microphone opens on the
   press, silently, and the recording is confirmed after 250 ms alone, so an ordinary chord never starts
@@ -51,7 +55,10 @@ Globe key to it, and double-tapped Left Shift to Draw on Screen, when nothing el
 - **A double tap** records hands-free, and one more tap finishes.
 - A Bluetooth headset is never opened early, since that would drop its music on every tap.
 - Return finishes, ⌘Return finishes and presses Return in the app, Escape cancels. Cancelling a recording
-  over 30 seconds asks first. Arrow keys change the mode.
+  over 30 seconds asks first. While drawing, Escape only puts the pen down. Arrow keys change the mode.
+- People let go while still saying the last word, so the microphone stays open a little longer
+  (`DictationReleaseTail`): 40 ms after a silence, 200 ms usually, and until the voice stops, at most
+  600 ms, when it carries on.
 - The recording window, a mouse button, the menu bar item, a launcher command and a deep link start it too.
 - An hour is the longest recording; reaching it finishes the recording instead of losing it.
 - AI Chat's composer mic always inserts into its own field (`toggle(into:)`), whatever the shortcut's
@@ -61,10 +68,20 @@ Globe key to it, and double-tapped Left Shift to Draw on Screen, when nothing el
 
 ## Speech model
 
-`DictationBackgroundTranscriber` transcribes while someone is still talking. Finished sentences are set
-aside once 15 seconds are waiting, so letting go leaves only the last few seconds. The same passes fill
-the window's live text. Cohere's models don't stream, so live text is a repeated transcription and may
-change until it is settled.
+**Letting go only waits for the open sentence.** `DictationPauseListener` calls for a hearing at a pause of
+0.4 seconds, once 3 seconds were said since the last one, or after 6 seconds without a pause. Every
+sentence but the last is then settled and never heard again. If nothing was said since the last hearing, the
+text is ready at once. `DictationSpeechLevel` tells speech from the room by how far it rises above the
+quietest sound so far, so it needs no model and no fixed threshold.
+
+**The open sentence is heard again with what follows it.** A model ends every piece as if the speaker had
+finished, so cutting at each pause, as Hex does, leaves a full stop wherever somebody stopped to think. Only
+a sentence still open after 30 seconds is cut, and `DictationSeams` then takes the full stop and the capital
+back out where the words plainly carry on. Settled sentences are cut by the model's word timings, moved to the
+quietest moment nearby.
+
+A hearing that fails is tried again when the recording ends, and only then reported. Silence at the end isn't
+sent to the model, which would make words of it. The classic window shows the text as it comes.
 
 The helper starts for the first transcription and is reaped after the idle delay, one minute unless
 changed. Switching models reaps it before the next loads. `DictationProcessor` puts one request at a time
@@ -73,9 +90,6 @@ through it; a request with the model is never cancelled midway, because that wou
 Downloads use an ephemeral session with no URL cache. Repository, revision, size and SHA-256 are pinned in
 `DictationModel`, files are staged, and a model appears only when all of them match. A file lock keeps two
 downloads out of one cache folder. Models live under this build's bundle ID in Caches.
-
-Live insertion, off by default, pastes phrase by phrase at pauses. It only applies to modes with no
-rewrite. Pasted text is never revised, since that would mean deleting inside another app.
 
 ## Modes
 
@@ -114,10 +128,22 @@ removes "um" and stutters and turns "new line", "bullet point" or "quote … end
 
 ## Drawing
 
-While recording, holding Left Shift and moving the pointer draws on the screen. The first line's end takes a
-screenshot, before the page can scroll. Lines within 0.8 seconds belong to one picture. A drawing keeps its
-place among the words where the wording stays, and follows them otherwise. A terminal gets a file path,
-since its agents open one. Screen Recording access is asked for on the first line, not before.
+While recording, holding Left Shift and moving the pointer draws on the screen; the pen button in the
+recording window does the same with the mouse button, for longer drawings. Draw on Screen starts a recording
+with the pen already on, or turns it on in the current one, and so does Space while recording. Either way the
+recording then goes on without the key held, until the next tap, Return, or Draw on Screen again.
+`DictationPen` decides what counts: Shift has to be held for a quarter second and the pointer has to move, and
+a key typed meanwhile means it was a capital. What was drawn before that is kept. With the pen on, the ink
+panel takes the clicks, so drawing on a page never presses its buttons; otherwise clicks go through.
+
+`DictationInk` makes the line: smoothed, thinner where the hand was fast, and one filled outline, so a
+crossing isn't darker. The screenshot draws the same outline over a white edge, which keeps it readable on
+red. All lines of a picture stay on screen until it is taken, so what is visible is what gets pasted.
+
+The first line's end takes a screenshot, before the page can scroll. Lines within 1.2 seconds belong to one
+picture. A drawing keeps its place among the words where the wording stays, and follows them otherwise. A
+terminal gets a file path, since its agents open one. Screen Recording access is asked for on the first line,
+not before.
 
 ## History
 
@@ -152,7 +178,8 @@ new hooks with `/hooks` first.
 
 Other audio is lowered, muted, paused or left alone while recording, and put back afterwards. The volume and
 device are written to a file before each step, so the next launch restores them after a crash, but only if
-nobody has changed the volume since. With sounds on, lowering waits for the start cue. The macOS cues come
+nobody has changed the volume since. With sounds on, lowering waits for the start cue, and
+the stop cue waits until the microphone is closed. The macOS cues come
 from `AssistantServices.framework`; that path is undocumented, so a missing one is skipped silently. A
 Bluetooth microphone delays the start cue by half a second, because the headset is still switching.
 
@@ -171,7 +198,9 @@ By hand, with a real microphone:
 - Both models: download, remove, switch, a short and a ten-minute recording, idle release and reload.
 - Each mode, with a correction ("Tuesday, no wait, Wednesday"), a question and an order in the dictation.
 - Pasting into a native app, a browser, a terminal and a password field, and with Accessibility refused.
-- Drawing on each display, and with Screen Recording refused.
+- Drawing on each display, and with Screen Recording refused. With the pen button: the pencil pointer, a
+  click that must not reach the page, Escape, and drawing again after it.
+- Letting go in the middle of the last word, and after a pause.
 - An agent's three questions, answered by voice and by hand.
 - Volume and music after finishing, cancelling and quitting, on speakers and a Bluetooth headset.
 - Debug and Release helper names and signatures.

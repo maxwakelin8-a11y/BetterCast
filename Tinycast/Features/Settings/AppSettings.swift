@@ -410,11 +410,6 @@ final class AppSettings {
         }
     }
 
-    /// Off by default: chunked transcription costs extra inference while recording.
-    var dictationLiveInsertion: Bool {
-        didSet { defaults.set(dictationLiveInsertion, forKey: Key.dictationLiveInsertion.rawValue) }
-    }
-
     var dictationPlaysSounds: Bool {
         didSet { defaults.set(dictationPlaysSounds, forKey: Key.dictationPlaysSounds.rawValue) }
     }
@@ -833,7 +828,6 @@ final class AppSettings {
         case .dictationMicrophone: adopt(\.dictationMicrophone, from: stored)
         case .dictationDestination: adopt(\.dictationDestination, from: stored)
         case .dictationAdaptsCapitalization: adopt(\.dictationAdaptsCapitalization, from: stored)
-        case .dictationLiveInsertion: adopt(\.dictationLiveInsertion, from: stored)
         case .dictationPlaysSounds: adopt(\.dictationPlaysSounds, from: stored)
         case .dictationIdleRelease: adopt(\.dictationIdleRelease, from: stored)
         case .supportReminders: adopt(\.supportRemindersEnabled, from: stored)
@@ -1006,7 +1000,6 @@ final class AppSettings {
         dictationAdaptsCapitalization =
             defaults.object(forKey: Key.dictationAdaptsCapitalization.rawValue) == nil
             || defaults.bool(forKey: Key.dictationAdaptsCapitalization.rawValue)
-        dictationLiveInsertion = defaults.bool(forKey: Key.dictationLiveInsertion.rawValue)
         dictationPlaysSounds =
             defaults.object(forKey: Key.dictationPlaysSounds.rawValue) == nil
             || defaults.bool(forKey: Key.dictationPlaysSounds.rawValue)
