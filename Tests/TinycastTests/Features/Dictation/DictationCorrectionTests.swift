@@ -41,7 +41,8 @@ extension DictationSuite {
             ("A table for four people, no, five, please.", "A table for five people, please."),
             ("Order three pizzas, actually make that four, and drinks.", "Order four pizzas, and drinks."),
             ("The meeting is Tuesday. No, Wednesday.", "The meeting is Wednesday."),
-            ("Monday, no, Tuesday, with Tom, sorry, Tim.", "Tuesday, with Tim.")
+            ("Monday, no, Tuesday, with Tom, sorry, Tim.", "Tuesday, with Tim."),
+            ("It lands at seven, no, it lands at eight.", "It lands at eight.")
         ])
         func takingWordsBackIsBelieved(_ said: String, _ answer: String) {
             #expect(DictationCorrections.accepted(answer, for: said) == answer)
@@ -59,6 +60,34 @@ extension DictationSuite {
         ])
         func anythingElseIsNot(_ said: String, _ answer: String) {
             #expect(DictationCorrections.accepted(answer, for: said) == nil)
+        }
+
+        /// Both halves were meant, though dropping the first leaves a fine sentence.
+        @Test(arguments: [
+            ("I can't come, sorry, I have a meeting.", "I have a meeting."),
+            ("It's not raining, actually it's quite nice.", "It's quite nice."),
+            ("There's no rush, no pressure, just let me know.", "There's pressure, just let me know."),
+            ("There's sugar, no milk, and bread.", "There's milk, and bread."),
+            ("Tell Tom I'm late, sorry, I missed the bus.", "Tell Tom I missed the bus."),
+            ("It works on my phone, actually, it works everywhere.", "It works everywhere."),
+            ("Good idea, actually, very good idea.", "Very good idea."),
+            ("Thanks, no, I'm fine.", "I'm fine.")
+        ])
+        func anOrdinaryNoOrSorryTakesNothingBack(_ said: String, _ answer: String) {
+            #expect(DictationCorrections.accepted(answer, for: said) == nil)
+        }
+
+        /// Without remembering what failed, 56 words took two seconds and a few more took minutes.
+        @Test func aRamblingSentenceIsRefusedQuickly() {
+            let words = "it was no wait actually the red one or no the blue one sorry "
+            let said = String(repeating: words, count: 20)
+            let time = ContinuousClock().measure {
+                #expect(DictationCorrections.accepted("Something else.", for: said) == nil)
+                #expect(DictationCorrections.accepted(said + "end", for: said + "no no end") == nil)
+                let noes = String(repeating: "no, ", count: 200)
+                #expect(DictationCorrections.accepted("No, yes.", for: noes) == nil)
+            }
+            #expect(time < .seconds(2))
         }
 
         @Test func theGapToTheNextSentenceStays() {
@@ -98,6 +127,8 @@ extension DictationSuite {
             #expect(await finish(said, message, correction: "Send it.").text == said)
             #expect(await finish(said, message, correction: nil).text == said)
             #expect(await finish("Send it to Sarah today.", message, correction: nil).asked == 1)
+            // One failed request is enough: the second sentence isn't asked about, only the rewrite is.
+            #expect(await finish(said + " Call Tom, no, Tim.", message, correction: nil).asked == 2)
         }
 
         @Test func customModesAndOtherModelsAreNotAskedTwice() async {

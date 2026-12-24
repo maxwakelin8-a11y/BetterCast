@@ -112,7 +112,9 @@ selection instead.
 **What was taken back gets a turn of its own.** While tidying, the Mac's own model misses about half of
 "Tuesday, no, Wednesday", mostly in requests. So `DictationCorrections` first asks it only that, and only for the
 sentences around a "no", "sorry" or "I mean". The answer counts only when all it did was drop words that stand in
-front of such a cue; anything else leaves the sentence for the rewrite. That costs about half a second for each
+front of such a cue; anything else leaves the sentence for the rewrite. A lone "no", "sorry" or "actually" is often
+an ordinary word, so after one the new words must also stand in for the old: "I can't come, sorry, I have a meeting"
+keeps both halves, and "sugar, no milk" needs its pause after "no" to count. That costs about half a second for each
 such sentence and nothing otherwise. A model set up in AI settings and Custom modes skip it.
 
 `DictationPrompt` writes the instructions and gives examples as earlier turns of the conversation. Examples

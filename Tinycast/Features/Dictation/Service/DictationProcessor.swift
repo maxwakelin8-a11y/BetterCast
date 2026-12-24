@@ -150,15 +150,19 @@ final class DictationProcessor {
     ) async -> String {
         guard profile.usesOnDeviceModel, profile.preset != .custom else { return text }
         var result = ""
+        var failed = false
         for passage in DictationCorrections.passages(in: text) {
-            // A model that can't answer here can't in the rewrite that follows either, which reports it.
-            if passage.mayCorrect, !Task.isCancelled,
-                let answer = try? await rewrite(
-                    DictationCorrections.prompt(for: passage.text), profile.languageModel),
-                let accepted = DictationCorrections.accepted(answer, for: passage.text)
-            {
-                result += accepted
-            } else {
+            guard passage.mayCorrect, !failed, !Task.isCancelled else {
+                result += passage.text
+                continue
+            }
+            do {
+                let answer = try await rewrite(
+                    DictationCorrections.prompt(for: passage.text), profile.languageModel)
+                result += DictationCorrections.accepted(answer, for: passage.text) ?? passage.text
+            } catch {
+                // Each try can wait out the time limit; the rewrite that follows reports the failure.
+                failed = true
                 result += passage.text
             }
         }
